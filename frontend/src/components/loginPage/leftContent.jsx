@@ -1,0 +1,60 @@
+import React from 'react'
+import LogoImg from '../../assets/ResumeXlogo.jpg'
+const LeftContent = () => {
+  return (
+    <div class='loginPage-left'>
+        <div class='loginPg-left-top'>
+            <div id='logo-container'>
+                <img src={LogoImg} alt="" />
+                <h1><span id='left-heading'>Resume</span><span id='left-logo-x'>X</span></h1>
+            </div>
+            <div id='welcome-greet'>
+                <h1><span id='wel-greet-span'>Welcome Back!</span></h1>
+                <h3><span id='left-greet-span2'>Sign in to continue building your dream career</span></h3>
+            </div>
+        </div>
+        <div class='loginPg-left-bottom'>
+              <div className="login-input">
+          <input type="email" placeholder="Email address" />
+        </div>
+          <div className="login-input">
+          <input type="password" placeholder="Password" />
+        </div>
+          <div className="login-options">
+
+          <label>
+            <input type="checkbox" defaultChecked />
+            <span>Remember me</span>
+          </label>
+
+          <a href="#">Forgot password?</a>
+
+        </div>
+         <button type="button" className="signin-btn">
+          Sign In <span>→</span>
+        </button>
+         <div className="login-divider">
+          <span></span>
+          <p>or continue with</p>
+          <span></span>
+        </div>
+         <button type="button" className="google-btn">
+
+          <img
+            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+            alt="Google"
+          />
+
+          Continue with Google
+
+        </button>
+         <div className="create-account">
+          <p>Don't have an account?</p>
+          <a href="#">Create account <span id='span-arrow'><i class="ri-arrow-right-long-line"></i></span></a>
+        </div>
+        </div>
+    </div>
+  )
+}
+
+export default LeftContent;
