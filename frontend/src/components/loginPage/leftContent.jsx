@@ -1,9 +1,9 @@
 import React from 'react'
 import LogoImg from '../../assets/ResumeXlogo.jpg'
-const LeftContent = () => {
+const LeftContent = ({ onCreateAccount ,onForgotPassword }) => {
   return (
-    <div class='loginPage-left'>
-        <div class='loginPg-left-top'>
+    <div className='loginPage-left'>
+        <div className='loginPg-left-top'>
             <div id='logo-container'>
                 <img src={LogoImg} alt="" />
                 <h1><span id='left-heading'>Resume</span><span id='left-logo-x'>X</span></h1>
@@ -13,7 +13,7 @@ const LeftContent = () => {
                 <h3><span id='left-greet-span2'>Sign in to continue building your dream career</span></h3>
             </div>
         </div>
-        <div class='loginPg-left-bottom'>
+        <div className='loginPg-left-bottom'>
               <div className="login-input">
           <input type="email" placeholder="Email address" />
         </div>
@@ -27,7 +27,13 @@ const LeftContent = () => {
             <span>Remember me</span>
           </label>
 
-          <a href="#">Forgot password?</a>
+          <a
+  href="#"
+  onClick={(e) => {
+    e.preventDefault()
+    onForgotPassword()
+  }}
+>Forgot password?</a>
 
         </div>
          <button type="button" className="signin-btn">
@@ -50,7 +56,10 @@ const LeftContent = () => {
         </button>
          <div className="create-account">
           <p>Don't have an account?</p>
-          <a href="#">Create account <span id='span-arrow'><i class="ri-arrow-right-long-line"></i></span></a>
+         <a href="#" onClick={(e) => {
+    e.preventDefault()
+    onCreateAccount()
+}}>Create account <span id='span-arrow'><i className="ri-arrow-right-long-line"></i></span></a>
         </div>
         </div>
     </div>

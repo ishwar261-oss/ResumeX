@@ -2,7 +2,7 @@ import React from 'react'
 import LoginPg from "./components/loginPg.jsx";
 const App = () => {
   return (
-    <div class='loginPage-container'>
+    <div className='loginPage-container'>
       <LoginPg/>
     </div>
   )

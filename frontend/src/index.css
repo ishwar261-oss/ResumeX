@@ -18,12 +18,13 @@ body {
   height: 650px;
   width: 1100px;
   display: flex;
-   border: 1px solid #E2E8F0
+   border: 2px solid #E2E8F0;
+  
 }
 .loginPage-right{
   height: 650px;
   width: 550px;
-  
+   flex-shrink: 0;
   border-radius: 0px 15px 15px 0px;
     background: linear-gradient(
         135deg,
@@ -83,7 +84,6 @@ body {
   box-sizing: border-box;
   background: #fff;
   color: #0c1738;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .loginPg-left-top{
@@ -348,4 +348,278 @@ body {
 #span-arrow{
 
   font-weight: 500;
+}
+.register-panel{
+  height: 650px;
+  width: 550px;
+  border: none;
+  border-radius: 15px 0 0 15px;
+  display: flex;
+  flex-direction: column;
+  padding: 50px;
+ 
+  box-sizing: border-box;
+  background: #fff;
+  color: #0c1738;
+
+}
+.register-panel-top{
+  height: 180px;
+  width: 450px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  gap: 5px;
+}
+.register-panel-top1{
+  
+  height: 75px;
+  width: 100%;
+  display: flex;
+}
+#register-panel-logo{
+width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  object-fit: contain;
+  transform: scale(2.5);
+}
+.register-panel-top2{
+ 
+  height: 115px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.register-panel-top2 h2{
+  font-size: 35px;
+}
+.register-panel-top2 h4{
+  font-weight: 400;
+  font-size: 17px;
+}
+.register-panel-top1 h1{
+    position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 38px;
+  font-weight: 750;
+  letter-spacing: -1.8px;
+  line-height: 1;
+  white-space: nowrap;
+  margin-top: 10px;
+  font-size: 45px;
+  font-weight: 700;
+}
+#regiserX{
+  color: #1768f5;
+}
+.register-panel-center {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.register-panel-center .login-input {
+    height: 43px;
+    width: 100%;
+    flex-shrink: 0;
+    border-radius: 10px;
+    padding: 0 15px;
+    gap: 13px;
+}
+.register-name-field::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M5 21v-2a7 7 0 0 1 14 0v2'/%3E%3C/svg%3E");
+
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M5 21v-2a7 7 0 0 1 14 0v2'/%3E%3C/svg%3E");
+}
+.register-panel-center .login-input input {
+    font-size: 16px;
+}
+.register-terms {
+    min-height: 22px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.register-terms input {
+    width: 19px;
+    height: 19px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: #1768f5;
+    cursor: pointer;
+}
+
+.register-terms label {
+    font-size: 12px;
+    color: #17213d;
+}
+
+.register-terms a {
+    color: #245b9b;
+    text-decoration: none;
+}
+
+.register-terms a:hover {
+    text-decoration: underline;
+}
+
+.register-panel-bottom {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+}
+.register-panel-bottom .signin-btn {
+    width: 100%;
+    height: 43px;
+    flex-shrink: 0;
+}
+.register-panel-bottom .login-divider {
+    width: 100%;
+}
+.register-panel-bottom .google-btn {
+    width: 100%;
+    height: 43px;
+    flex-shrink: 0;
+}
+.register-panel-bottom .create-account {
+    width: 100%;
+    margin-top: 2px;
+}
+
+/* FORGOT PASSWORD PANEL */
+
+.forgot-password-panel {
+    position: relative;
+}
+
+/* TOP SECTION */
+
+.forgot-top {
+    gap: 38px;
+}
+
+.forgot-heading {
+    width: 100%;
+}
+
+.forgot-heading h1 {
+    margin: 0;
+}
+
+.forgot-heading #wel-greet-span {
+    font-size: 40px;
+    white-space: nowrap;
+}
+
+.forgot-heading h3 {
+    margin-top: 8px;
+    max-width: 390px;
+    line-height: 1.5;
+}
+
+.forgot-heading #left-greet-span2 {
+    white-space: normal;
+    font-size: 17px;
+}
+
+
+/* CENTER SECTION */
+
+.forgot-password-center {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 37px;
+    margin-top: 35px;
+}
+
+.forgot-password-center .login-input {
+    width: 100%;
+    height: 50px;
+    flex-shrink: 0;
+}
+
+.forgot-password-center .signin-btn {
+    width: 100%;
+    height: 50px;
+    flex-shrink: 0;
+    margin-top: 0;
+}
+
+
+/* BOTTOM SECTION */
+
+.forgot-password-bottom {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: auto;
+    padding-bottom: 5px;
+}
+
+/* Horizontal divider */
+
+.forgot-divider {
+    width: 100%;
+    height: 1px;
+    background: #e2e7f1;
+    margin-bottom: 2px;
+}
+
+/* Remember password */
+
+.forgot-remember {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 14px;
+    color: #17213d;
+}
+
+.forgot-remember p {
+    margin: 0;
+}
+
+.forgot-remember a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #245b9b;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Back to sign in */
+
+.forgot-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -5px;
+}
+
+.forgot-back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #245b9b;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.forgot-back a:hover,
+.forgot-remember a:hover {
+    text-decoration: underline;
 }
