@@ -2,6 +2,9 @@
   margin: 0px;
   padding: 0px;
 }
+body {
+    font-family: 'Aptos', sans-serif;
+}
 .loginPage-container{
   height: 100vh;
   width: 100%;
