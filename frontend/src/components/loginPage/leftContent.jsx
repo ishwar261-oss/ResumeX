@@ -1,6 +1,15 @@
 import React from 'react'
 import LogoImg from '../../assets/ResumeXlogo.jpg'
-const LeftContent = ({ onCreateAccount ,onForgotPassword }) => {
+const LeftContent = ({
+  onCreateAccount,
+  onForgotPassword,
+  userId,
+  password,
+  loginError,
+  onUserIdChange,
+  onPasswordChange,
+  onLogin,
+}) => {
   return (
     <div className='loginPage-left'>
         <div className='loginPg-left-top'>
@@ -13,13 +22,31 @@ const LeftContent = ({ onCreateAccount ,onForgotPassword }) => {
                 <h3><span id='left-greet-span2'>Sign in to continue building your dream career</span></h3>
             </div>
         </div>
-        <div className='loginPg-left-bottom'>
-              <div className="login-input">
-          <input type="email" placeholder="Email address" />
+        <form className='loginPg-left-bottom' onSubmit={onLogin}>
+          <div className="login-input">
+          <input
+            type="text"
+            placeholder="User ID"
+            aria-label="User ID"
+            autoComplete="username"
+            required
+            value={userId}
+            onChange={onUserIdChange}
+          />
         </div>
           <div className="login-input">
-          <input type="password" placeholder="Password" />
+          <input
+            type="password"
+            placeholder="Password"
+            aria-label="Password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={onPasswordChange}
+          />
         </div>
+        <p className="demo-credentials">Demo login: user1 / password123</p>
+        {loginError && <p className="login-error" role="alert">{loginError}</p>}
           <div className="login-options">
 
           <label>
@@ -36,7 +63,7 @@ const LeftContent = ({ onCreateAccount ,onForgotPassword }) => {
 >Forgot password?</a>
 
         </div>
-         <button type="button" className="signin-btn">
+         <button type="submit" className="signin-btn">
           Sign In <span>→</span>
         </button>
          <div className="login-divider">
@@ -61,7 +88,7 @@ const LeftContent = ({ onCreateAccount ,onForgotPassword }) => {
     onCreateAccount()
 }}>Create account <span id='span-arrow'><i className="ri-arrow-right-long-line"></i></span></a>
         </div>
-        </div>
+        </form>
     </div>
   )
 }
