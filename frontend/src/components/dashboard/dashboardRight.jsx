@@ -15,7 +15,6 @@ const DashboardRight = () => {
   return (
     <div className="dashboard-right-content">
 
-      {/* AI Resume Assistant */}
       <div className="dashboard-right-content-top">
 
         <div className="resume-asst">
@@ -47,7 +46,7 @@ const DashboardRight = () => {
         </div>
       </div>
 
-      {/* Quick Stats */}
+    
       <div className="dashboard-right-content-bottom">
 
         <div className="quick-stats-heading">
