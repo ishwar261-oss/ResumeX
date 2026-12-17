@@ -1,0 +1,44 @@
+.dash-middle-content { width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 24px; padding: 10px 0 28px; }
+.dashboard-welcome { position: relative; min-height: 188px; overflow: hidden; display: flex; align-items: center; padding: 26px 30px; border-radius: 16px; background: linear-gradient(110deg, #f0f4ff 0%, #eaf0ff 53%, #c9dcff 100%); }
+.welcome-copy { position: relative; z-index: 1; }
+.welcome-eyebrow { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 30px; color: #173a82; background: #dce7ff; font-size: 13px; font-weight: 600; }
+.welcome-copy h1 { margin: 12px 0 5px; color: #111b31; font-size: clamp(21px, 2vw, 29px); line-height: 1.2; letter-spacing: -.6px; }
+.welcome-copy h1 span { color: #285bd5; }
+.welcome-copy p { color: #4b5568; font-size: 14px; }
+.welcome-cta { display: inline-flex; align-items: center; gap: 7px; margin-top: 17px; padding: 10px 15px; border: 0; border-radius: 9px; color: white; background: #2c65e8; font-size: 13px; font-weight: 650; cursor: pointer; box-shadow: 0 5px 12px #2861df30; }
+.welcome-art { position: absolute; right: 8%; bottom: -26px; width: 150px; height: 178px; display: flex; align-items: center; justify-content: center; transform: rotate(8deg); border: 1px solid #fff; border-radius: 12px; background: #ffffffc9; color: #6284d9; box-shadow: 0 14px 32px #375a9d22; }
+.welcome-art > svg:last-child { position: absolute; right: -19px; top: 53px; padding: 8px; width: 44px; height: 44px; border-radius: 12px; color: white; background: #3769e8; box-shadow: 0 6px 14px #2858c94a; }
+.your-resumes, .dashboard-recommendations { min-width: 0; }
+.dashboard-section-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.dashboard-section-heading > div { display: flex; align-items: center; gap: 11px; }
+.dashboard-section-heading h2 { color: #151e31; font-size: 18px; letter-spacing: -.25px; }
+.dashboard-section-heading p { margin-top: 2px; color: #6b7280; font-size: 12px; }
+.dashboard-section-heading > div > svg { color: #4274e8; }
+.view-all-resumes { display: inline-flex; align-items: center; gap: 5px; border: 0; color: #285bd5; background: transparent; font-size: 13px; font-weight: 600; cursor: pointer; }
+.your-resumes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.your-resume-card { min-width: 0; display: flex; gap: 12px; padding: 12px; border: 1px solid #e2e6ef; border-radius: 12px; background: #fff; box-shadow: 0 3px 10px #17255408; }
+.resume-preview { width: 76px; height: 102px; flex: 0 0 76px; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid #e3e7ef; border-radius: 7px; background: #f8faff; }
+.resume-preview img { width: 100%; height: 100%; object-fit: cover; }
+.resume-placeholder { width: 56px; height: 83px; padding: 9px 7px; display: flex; flex-direction: column; gap: 6px; border: 1px solid #e3e8f1; background: white; box-shadow: 0 2px 5px #1018280d; }
+.resume-placeholder span { width: 19px; height: 4px; border-radius: 3px; background: #4774e7; }
+.resume-placeholder i { display: block; width: 100%; height: 3px; border-radius: 3px; background: #dce2ee; }
+.resume-placeholder i:nth-of-type(even) { width: 72%; }
+.resume-card-details { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.resume-card-title { display: flex; align-items: flex-start; gap: 3px; justify-content: space-between; }
+.resume-card-title h3 { overflow: hidden; color: #182235; font-size: 13px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.resume-more { padding: 0; border: 0; color: #768196; background: transparent; cursor: pointer; }
+.resume-card-details > p { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 5px; color: #657084; font-size: 11px; }
+.resume-card-details > p span:first-child { color: #3769d4; }
+.resume-card-actions { display: flex; align-items: center; gap: 5px; margin-top: auto; padding-top: 8px; }
+.resume-card-actions button { min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 7px; border: 1px solid #dce1ea; border-radius: 6px; color: #263247; background: #fff; font-size: 11px; cursor: pointer; }
+.resume-card-actions .resume-download { margin-left: auto; padding: 6px; border-color: #3269e8; color: #fff; background: #3269e8; }
+.add-resume-card { min-height: 126px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px dashed #b9c7e5; border-radius: 12px; color: #54627c; background: #f8faff; font-size: 12px; cursor: pointer; }
+.add-resume-card > span { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: #3269e8; background: #e8efff; }
+.dashboard-recommendations { padding: 17px; border: 1px solid #e5e8ef; border-radius: 13px; background: #fff; }
+.recommendation-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.recommendation-list > div { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 11px; border-radius: 8px; color: #334054; background: #f6f8fc; font-size: 12px; }
+.recommendation-list > div svg:first-child { flex: 0 0 auto; color: #3869d8; }
+.recommendation-list > div svg:last-child { flex: 0 0 auto; margin-left: auto; color: #8692a7; }
+@media (max-width: 1250px) { .your-resumes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .recommendation-list { grid-template-columns: 1fr; } }
+@media (max-width: 768px) { .dash-middle-content { padding-top: 4px; gap: 20px; } .dashboard-welcome { min-height: 185px; padding: 22px 18px; } .welcome-copy { max-width: 78%; } .welcome-art { right: -18px; opacity: .6; transform: scale(.8) rotate(8deg); } .welcome-copy h1 { font-size: 22px; } .your-resumes-grid { grid-template-columns: 1fr; } .your-resume-card { min-height: 126px; } .resume-preview { width: 82px; flex-basis: 82px; } .recommendation-list { grid-template-columns: 1fr; } }
+@media (min-width: 769px) and (max-width: 960px) { .your-resumes-grid { grid-template-columns: 1fr; } }
