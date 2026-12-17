@@ -1,8 +1,9 @@
 import React from 'react'
 import { ArrowRight, Plus, Sparkles, WandSparkles, Lightbulb, ChartNoAxesColumn, FileText } from 'lucide-react'
 import YourResumes from './YourResumes.jsx'
+import DashboardRight from './dashboardRight.jsx'
 
-const DashboardMiddle = ({ onCreateResume }) => (
+const DashboardMiddle = ({ onCreateResume, onViewTemplates, onTryAssistant }) => (
   <main className="dash-middle-content">
     <section className="dashboard-welcome">
       <div className="welcome-copy">
@@ -14,18 +15,19 @@ const DashboardMiddle = ({ onCreateResume }) => (
       <div className="welcome-art" aria-hidden="true"><FileText size={102} strokeWidth={1.2} /><Sparkles size={28} /></div>
     </section>
 
-    <YourResumes />
+    <YourResumes onCreateResume={onCreateResume} onViewAll={() => document.querySelector('#my-resumes')?.scrollIntoView({ behavior: 'smooth' })} onEdit={() => onCreateResume?.()} />
 
-    <section className="dashboard-recommendations">
+    <div className="dashboard-lower-grid"><section className="dashboard-recommendations">
       <div className="dashboard-section-heading">
-        <div><Sparkles size={20} /><div><h2>Recommended for you</h2><p>Tools to help you build a stronger resume</p></div></div>
+        <div><Sparkles size={20} /><div><h2>Recommended Templates</h2><p>Choose from our professionally designed templates</p></div></div>
+        <button className="view-all-resumes" type="button" onClick={onViewTemplates}>Browse templates <ArrowRight size={15}/></button>
       </div>
       <div className="recommendation-list">
-        <div><WandSparkles size={17} /><span>Enhance descriptions with AI Assist</span><ArrowRight size={16} /></div>
-        <div><Lightbulb size={17} /><span>Get personalized skill suggestions</span><ArrowRight size={16} /></div>
-        <div><ChartNoAxesColumn size={17} /><span>Analyze your job match</span><ArrowRight size={16} /></div>
+        <button type="button" onClick={onTryAssistant}><WandSparkles size={17} /><span>Enhance descriptions with AI Assist</span><ArrowRight size={16} /></button>
+        <button type="button" onClick={onTryAssistant}><Lightbulb size={17} /><span>Get personalized skill suggestions</span><ArrowRight size={16} /></button>
+        <button type="button" onClick={onTryAssistant}><ChartNoAxesColumn size={17} /><span>Analyze your job match</span><ArrowRight size={16} /></button>
       </div>
-    </section>
+    </section><DashboardRight /></div>
   </main>
 )
 

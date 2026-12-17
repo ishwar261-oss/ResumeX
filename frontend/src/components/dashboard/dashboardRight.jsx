@@ -18,31 +18,8 @@ const DashboardRight = () => {
       <div className="dashboard-right-content-top">
 
         <div className="resume-asst">
-          <h3>AI Resume Assistant <Sparkles size={17} /></h3>
-          <p>Improve your resume with AI</p>
-        </div>
-
-        <div className="resume-asst-opt-cont">
-
-          <div className="res-asst-opt">
-            <Pencil />
-            <span>Enhance descriptions</span>
-          </div>
-
-          <div className="res-asst-opt">
-            <Lightbulb />
-            <span>Get skill suggestions</span>
-          </div>
-
-          <div className="res-asst-opt">
-            <ChartNoAxesColumn />
-            <span>Analyze job match</span>
-          </div>
-
-          <div className="res-asst-opt" id="try-asst">
-            Try AI Assistant <ArrowRight size={17} />
-          </div>
-
+          <h3>Quick Stats <ChartNoAxesColumn size={17} /></h3>
+          <p>Your resume workspace at a glance</p>
         </div>
       </div>
 
@@ -81,8 +58,8 @@ const DashboardRight = () => {
               <Sparkles />
             </div>
             <div>
-              <h3>8</h3>
-              <p>AI Suggestions</p>
+              <h3>100%</h3>
+              <p>Satisfaction</p>
             </div>
           </div>
 
@@ -91,8 +68,8 @@ const DashboardRight = () => {
               <Smile />
             </div>
             <div>
-              <h3>100%</h3>
-              <p>Satisfaction</p>
+              <h3>8</h3>
+              <p>AI Suggestions</p>
             </div>
           </div>
 

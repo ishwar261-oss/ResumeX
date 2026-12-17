@@ -1,5 +1,5 @@
 import React from 'react'
-import { LayoutDashboard, FileText, LayoutGrid, Sparkles, UserRound, Settings, LogOut, Crown } from 'lucide-react'
+import { LayoutDashboard, FileText, LayoutGrid, Sparkles, UserRound, Settings, LogOut } from 'lucide-react'
 import LogoImg from '../../assets/ResumeXlogo.jpg'
 
 const items = [
@@ -16,6 +16,5 @@ export default function NavPanel({ activePanel, onNavigate }) {
         <Icon className="nav-icon" size={19} /><span>{label}</span>
       </button>)}
     </nav>
-    <div className="sidebar-upgrade"><Crown size={19} /><strong>Upgrade to Pro</strong><p>Unlock premium templates and advanced AI features.</p><button type="button">Go Pro <span>→</span></button></div>
   </aside>
 }
