@@ -42,3 +42,9 @@
 @media (max-width: 1250px) { .your-resumes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .recommendation-list { grid-template-columns: 1fr; } }
 @media (max-width: 768px) { .dash-middle-content { padding-top: 4px; gap: 20px; } .dashboard-welcome { min-height: 185px; padding: 22px 18px; } .welcome-copy { max-width: 78%; } .welcome-art { right: -18px; opacity: .6; transform: scale(.8) rotate(8deg); } .welcome-copy h1 { font-size: 22px; } .your-resumes-grid { grid-template-columns: 1fr; } .your-resume-card { min-height: 126px; } .resume-preview { width: 82px; flex-basis: 82px; } .recommendation-list { grid-template-columns: 1fr; } }
 @media (min-width: 769px) and (max-width: 960px) { .your-resumes-grid { grid-template-columns: 1fr; } }
+
+.resume-empty-state { min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; border: 1px dashed #cbd5e1; border-radius: 14px; background: #f8faff; text-align: center; }
+.resume-empty-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; color: #3269e8; background: #e8efff; }
+.resume-empty-state h3 { margin-top: 12px; color: #182235; font-size: 15px; }
+.resume-empty-state p { max-width: 370px; margin-top: 5px; color: #657084; font-size: 12px; line-height: 1.5; }
+.resume-empty-state .welcome-cta { margin-top: 14px; }

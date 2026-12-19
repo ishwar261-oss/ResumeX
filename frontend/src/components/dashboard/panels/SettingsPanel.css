@@ -98,3 +98,9 @@
 .toggle-switch.on .toggle-knob {
   transform: translateX(20px);
 }
+
+.settings-save-message {
+  align-self: center;
+  color: #64748b;
+  font-size: 12px;
+}

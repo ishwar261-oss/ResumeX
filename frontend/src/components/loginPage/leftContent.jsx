@@ -26,8 +26,8 @@ const LeftContent = ({
           <div className="login-input">
           <input
             type="text"
-            placeholder="User ID"
-            aria-label="User ID"
+            placeholder="Email"
+            aria-label="Email"
             autoComplete="username"
             required
             value={userId}
@@ -45,7 +45,7 @@ const LeftContent = ({
             onChange={onPasswordChange}
           />
         </div>
-        <p className="demo-credentials">Demo login: user1 / password123</p>
+        
         {loginError && <p className="login-error" role="alert">{loginError}</p>}
           <div className="login-options">
 

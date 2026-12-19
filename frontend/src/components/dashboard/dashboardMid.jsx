@@ -15,7 +15,7 @@ const DashboardMiddle = ({ onCreateResume, onViewTemplates, onTryAssistant }) =>
       <div className="welcome-art" aria-hidden="true"><FileText size={102} strokeWidth={1.2} /><Sparkles size={28} /></div>
     </section>
 
-    <YourResumes onCreateResume={onCreateResume} onViewAll={() => document.querySelector('#my-resumes')?.scrollIntoView({ behavior: 'smooth' })} onEdit={() => onCreateResume?.()} />
+    <YourResumes onCreateResume={onCreateResume} />
 
     <div className="dashboard-lower-grid"><section className="dashboard-recommendations">
       <div className="dashboard-section-heading">

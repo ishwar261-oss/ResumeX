@@ -202,3 +202,15 @@
   color: #0f172a;
   font-weight: 500;
 }
+
+.btn-primary:disabled {
+  opacity: .58;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.backend-pending {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}

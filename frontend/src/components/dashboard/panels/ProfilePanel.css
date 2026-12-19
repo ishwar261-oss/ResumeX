@@ -45,6 +45,12 @@
   flex-shrink: 0;
 }
 
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .profile-banner-info {
   flex: 1;
   min-width: 160px;

@@ -1,0 +1,35 @@
+.notification-menu {
+  position: relative;
+}
+
+.notification-popover {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 10px);
+  right: -44px;
+  width: 240px;
+  padding: 14px;
+  border: 1px solid #e1e6ef;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgb(22 34 56 / 14%);
+  color: #17213a;
+}
+
+.notification-popover strong {
+  font-size: 12px;
+}
+
+.notification-popover p {
+  margin-top: 5px;
+  color: #647084;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+@media (max-width: 480px) {
+  .notification-popover {
+    right: -45px;
+    width: min(240px, calc(100vw - 24px));
+  }
+}

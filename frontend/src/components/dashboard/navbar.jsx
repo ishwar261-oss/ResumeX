@@ -1,10 +1,12 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Search, Sun, Moon, Bell, ChevronDown, ArrowLeft } from 'lucide-react'
+import './NotificationPopover.css'
 
-export default function Navbar({ title = '', onNavigate, theme = 'light', onToggleTheme }) {
+export default function Navbar({ title = '', onNavigate, theme = 'light', onToggleTheme, searchTerm = '', onSearchChange = () => {} }) {
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
   const editor = title === 'My Professional Resume'
   return <header className={`head-navbar ${editor ? 'editor-navbar' : ''}`}>
-    {editor ? <div className="editor-nav-title"><button type="button" onClick={() => onNavigate('templates')}><ArrowLeft size={15} /> Back to Templates</button><strong>{title} <span>✎</span></strong></div> : <div className="searchbar-wrapper"><Search className="search-icon" size={17} /><input className="search-input" type="search" placeholder="Search templates, resumes..." aria-label="Search templates and resumes" /></div>}
-    <div className="navbar-right">{editor && <><button className="editor-review-btn" type="button">AI Resume Review ✨</button><button className="editor-preview-btn" type="button">Preview Fullscreen</button><button className="editor-download-btn" type="button">Download PDF ↓</button></>}<button type="button" className="icon-btn" aria-label="Toggle theme" onClick={onToggleTheme}>{theme === 'light' ? <Sun size={19} /> : <Moon size={19} />}</button><button type="button" className="icon-btn notification-btn" aria-label="Notifications"><Bell size={19} /><i /></button><button type="button" className="profile-trigger" aria-label="Account menu"><span className="avatar-circle">I</span><ChevronDown size={15} /></button></div>
+    {editor ? <div className="editor-nav-title"><button type="button" onClick={() => onNavigate('templates')}><ArrowLeft size={15} /> Back to Templates</button><strong>{title} <span>✎</span></strong></div> : <label className="searchbar-wrapper"><Search className="search-icon" size={17} /><input className="search-input" type="search" placeholder="Search templates..." aria-label="Search templates" value={searchTerm} onChange={(event) => onSearchChange(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') onNavigate('templates') }} /></label>}
+    <div className="navbar-right"><button type="button" className="icon-btn theme-toggle" aria-label="Theme switching is disabled" title="Theme switching is disabled" onClick={onToggleTheme} disabled>{theme === 'light' ? <Sun size={19} /> : <Moon size={19} />}</button><div className="notification-menu"><button type="button" className="icon-btn notification-btn" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((open) => !open)}><Bell size={19} /><i /></button>{notificationsOpen && <div className="notification-popover" role="status"><strong>You’re all caught up</strong><p>New resume updates will appear here.</p></div>}</div><button type="button" className="profile-trigger" aria-label="Open profile" onClick={() => onNavigate('profile')}><span className="avatar-circle">I</span><ChevronDown size={15} /></button></div>
   </header>
 }

@@ -2,13 +2,10 @@
 import React from 'react'
 import {
   Sparkles,
-  Pencil,
-  Lightbulb,
   ChartNoAxesColumn,
   FileText,
   LayoutGrid,
-  Smile,
-  ArrowRight
+  Download,
 } from 'lucide-react'
 
 const DashboardRight = () => {
@@ -38,8 +35,8 @@ const DashboardRight = () => {
               <FileText />
             </div>
             <div>
-              <h3>3</h3>
-              <p>Resumes Created</p>
+              <h3>0</h3>
+              <p>Resumes created</p>
             </div>
           </div>
 
@@ -48,8 +45,8 @@ const DashboardRight = () => {
               <LayoutGrid />
             </div>
             <div>
-              <h3>12+</h3>
-              <p>Templates</p>
+              <h3>4</h3>
+              <p>Resume templates</p>
             </div>
           </div>
 
@@ -58,18 +55,18 @@ const DashboardRight = () => {
               <Sparkles />
             </div>
             <div>
-              <h3>100%</h3>
-              <p>Satisfaction</p>
+              <h3>Live</h3>
+              <p>Resume preview</p>
             </div>
           </div>
 
           <div className="stat-item">
             <div className="stat-icon orange">
-              <Smile />
+              <Download />
             </div>
             <div>
-              <h3>8</h3>
-              <p>AI Suggestions</p>
+              <h3>PDF</h3>
+              <p>Download format</p>
             </div>
           </div>
 

@@ -7,9 +7,12 @@ const demoUsers = [
   { id: 'demo', password: 'demo123' },
 ];
 
+const AUTH_STORAGE_KEY = 'resumex-authenticated';
+const USER_STORAGE_KEY = 'resumex-user-id';
+
 const App = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [userId, setUserId] = useState('');
+  const [isAuthenticated, setIsAuthenticated] = useState(() => localStorage.getItem(AUTH_STORAGE_KEY) === 'true');
+  const [userId, setUserId] = useState(() => localStorage.getItem(USER_STORAGE_KEY) || '');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
 
@@ -26,13 +29,24 @@ const App = () => {
     }
 
     setLoginError('');
+    localStorage.setItem(AUTH_STORAGE_KEY, 'true');
+    localStorage.setItem(USER_STORAGE_KEY, user.id);
     setIsAuthenticated(true);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+    localStorage.removeItem(USER_STORAGE_KEY);
+    setIsAuthenticated(false);
+    setUserId('');
+    setPassword('');
+    setLoginError('');
   };
 
   return (
     isAuthenticated ? (
       <div className='dashboard-page'>
-        <Dashboard/>
+        <Dashboard onLogout={handleLogout} userId={userId} />
       </div>
     ) : (
       <div className='loginPage-container'>

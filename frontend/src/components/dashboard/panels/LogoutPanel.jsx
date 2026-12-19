@@ -1,7 +1,7 @@
 import React from "react";
 import "./LogoutPanel.css";
 
-const LogoutPanel = () => {
+const LogoutPanel = ({ onCancel, onConfirm }) => {
   return (
     <div className="logout-overlay">
       <div className="logout-card">
@@ -22,14 +22,14 @@ const LogoutPanel = () => {
 
         <h2>Log out of ResumeX?</h2>
         <p>
-          Your saved resumes will stay safely stored in your account. You can sign back in anytime.
+          You can sign back in anytime. Resume drafts stored on this device are not sent to an account yet.
         </p>
 
         <div className="logout-actions">
-          <button type="button" className="btn-cancel">
+          <button type="button" className="btn-cancel" onClick={onCancel}>
             Stay Signed In
           </button>
-          <button type="button" className="btn-logout">
+          <button type="button" className="btn-logout" onClick={onConfirm}>
             Yes, Log Out
           </button>
         </div>

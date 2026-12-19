@@ -1,7 +1,48 @@
-import React from "react";
+import React, { useState } from "react";
 import "./SettingsPanel.css";
 
+const SETTINGS_KEY = "resumex-editor-settings";
+const defaultSettings = {
+  template: "editorial",
+  pageSize: "A4",
+  autoSave: true,
+  inlineAi: true,
+  emailNotifications: false,
+};
+
+function readSettings() {
+  const saved = localStorage.getItem(SETTINGS_KEY);
+  if (!saved) return defaultSettings;
+  try {
+    return { ...defaultSettings, ...JSON.parse(saved) };
+  } catch (error) {
+    console.error("Unable to read saved editor settings.", error);
+    return defaultSettings;
+  }
+}
+
 const SettingsPanel = () => {
+  const [settings, setSettings] = useState(readSettings);
+  const [saveMessage, setSaveMessage] = useState("");
+
+  const updateSetting = (key, value) => {
+    setSettings((current) => ({ ...current, [key]: value }));
+    setSaveMessage("");
+  };
+
+  const toggleSetting = (key) => updateSetting(key, !settings[key]);
+
+  const saveSettings = () => {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      window.dispatchEvent(new CustomEvent("resumex-settings-updated", { detail: settings }));
+      setSaveMessage("Settings saved in this browser. Account sync requires backend integration.");
+    } catch (error) {
+      console.error("Unable to save editor settings.", error);
+      setSaveMessage("Settings could not be saved in this browser.");
+    }
+  };
+
   return (
     <div className="settings-panel">
       <div className="panel-header">
@@ -18,13 +59,13 @@ const SettingsPanel = () => {
         <div className="setting-row">
           <div>
             <strong>Default Template</strong>
-            <p>Template pre-selected when creating a new resume</p>
+            <p>Recommended template shown first in the template gallery</p>
           </div>
-          <select className="setting-select" defaultValue="classic-professional">
-            <option value="classic-professional">Classic Professional</option>
-            <option value="modern-minimalist">Modern Minimalist</option>
-            <option value="creative-entry-level">Creative Entry-Level</option>
-            <option value="executive-simple">Executive Simple</option>
+          <select className="setting-select" value={settings.template} onChange={(event) => updateSetting("template", event.target.value)}>
+            <option value="editorial">Classic Editorial</option>
+            <option value="bold">Bold Creative</option>
+            <option value="minimal">Minimal Professional</option>
+            <option value="wave">Creative Wave</option>
           </select>
         </div>
 
@@ -33,7 +74,7 @@ const SettingsPanel = () => {
             <strong>Default PDF Page Size</strong>
             <p>Paper format used when downloading resumes</p>
           </div>
-          <select className="setting-select" defaultValue="A4">
+          <select className="setting-select" value={settings.pageSize} onChange={(event) => updateSetting("pageSize", event.target.value)}>
             <option value="A4">A4 (Standard)</option>
             <option value="Letter">US Letter</option>
           </select>
@@ -45,9 +86,9 @@ const SettingsPanel = () => {
         <div className="setting-row">
           <div>
             <strong>Auto-Save Changes</strong>
-            <p>Automatically sync resume edits to your account</p>
+            <p>Keep resume drafts automatically in this browser</p>
           </div>
-          <button type="button" className="toggle-switch on" aria-label="Auto-save toggle">
+          <button type="button" className={`toggle-switch ${settings.autoSave ? "on" : ""}`} aria-label="Auto-save toggle" aria-pressed={settings.autoSave} onClick={() => toggleSetting("autoSave")}>
             <span className="toggle-knob" />
           </button>
         </div>
@@ -55,9 +96,9 @@ const SettingsPanel = () => {
         <div className="setting-row">
           <div>
             <strong>Inline AI Tips</strong>
-            <p>Show live wording and skill recommendations while editing</p>
+            <p>AI tips will be available when the AI service is connected</p>
           </div>
-          <button type="button" className="toggle-switch on" aria-label="Inline AI tips toggle">
+          <button type="button" className={`toggle-switch ${settings.inlineAi ? "on" : ""}`} aria-label="Inline AI tips toggle" aria-pressed={settings.inlineAi} onClick={() => toggleSetting("inlineAi")}>
             <span className="toggle-knob" />
           </button>
         </div>
@@ -65,16 +106,17 @@ const SettingsPanel = () => {
         <div className="setting-row">
           <div>
             <strong>Email Notifications</strong>
-            <p>Receive template updates and resume review reminders</p>
+            <p>Email reminders require account and notification services</p>
           </div>
-          <button type="button" className="toggle-switch" aria-label="Email notifications toggle">
+          <button type="button" className={`toggle-switch ${settings.emailNotifications ? "on" : ""}`} aria-label="Email notifications toggle" aria-pressed={settings.emailNotifications} onClick={() => toggleSetting("emailNotifications")}>
             <span className="toggle-knob" />
           </button>
         </div>
       </div>
 
       <div className="form-actions">
-        <button type="button" className="btn-primary">
+        {saveMessage && <p className="settings-save-message" role="status">{saveMessage}</p>}
+        <button type="button" className="btn-primary" onClick={saveSettings}>
           Save Settings
         </button>
       </div>
