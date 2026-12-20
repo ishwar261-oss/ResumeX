@@ -1,5 +1,7 @@
 import React from 'react'
 import LogoImg from '../../assets/ResumeXlogo.jpg'
+import GoogleSignInButton from './GoogleSignInButton.jsx'
+import PasswordField from './PasswordField.jsx'
 const LeftContent = ({
   onCreateAccount,
   onForgotPassword,
@@ -9,6 +11,9 @@ const LeftContent = ({
   onUserIdChange,
   onPasswordChange,
   onLogin,
+  onGoogleLogin,
+  googleError,
+  onGoogleError,
 }) => {
   return (
     <div className='loginPage-left'>
@@ -25,7 +30,7 @@ const LeftContent = ({
         <form className='loginPg-left-bottom' onSubmit={onLogin}>
           <div className="login-input">
           <input
-            type="text"
+            type="email"
             placeholder="Email"
             aria-label="Email"
             autoComplete="username"
@@ -34,17 +39,7 @@ const LeftContent = ({
             onChange={onUserIdChange}
           />
         </div>
-          <div className="login-input">
-          <input
-            type="password"
-            placeholder="Password"
-            aria-label="Password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={onPasswordChange}
-          />
-        </div>
+          <PasswordField placeholder="Password" autoComplete="current-password" required value={password} onChange={onPasswordChange} />
         
         {loginError && <p className="login-error" role="alert">{loginError}</p>}
           <div className="login-options">
@@ -71,16 +66,8 @@ const LeftContent = ({
           <p>or continue with</p>
           <span></span>
         </div>
-         <button type="button" className="google-btn">
-
-          <img
-            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-            alt="Google"
-          />
-
-          Continue with Google
-
-        </button>
+         <GoogleSignInButton onCredential={onGoogleLogin} onError={onGoogleError} />
+         {googleError && <p className="login-error" role="alert">{googleError}</p>}
          <div className="create-account">
           <p>Don't have an account?</p>
          <a href="#" onClick={(e) => {

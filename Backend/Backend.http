@@ -1,0 +1,46 @@
+@Backend_HostAddress = http://localhost:5136
+
+### Check that the ResumeX API is running
+GET {{Backend_HostAddress}}/api/health
+Accept: application/json
+
+### Sign in first and copy accessToken from the response
+POST {{Backend_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "demo@example.com",
+  "password": "your-password"
+}
+
+### Paste the returned accessToken here for the resume requests
+@AccessToken = paste-access-token-here
+
+### List your resumes
+GET {{Backend_HostAddress}}/api/resumes
+Accept: application/json
+Authorization: Bearer {{AccessToken}}
+
+### Create a resume (the account must first be registered)
+POST {{Backend_HostAddress}}/api/resumes
+Content-Type: application/json
+Authorization: Bearer {{AccessToken}}
+
+{
+  "templateId": "minimal",
+  "title": "My resume",
+  "data": {
+    "personal": { "name": "Example User", "email": "demo@example.com" },
+    "summary": "",
+    "experience": [],
+    "education": [],
+    "skills": [],
+    "projects": [],
+    "achievements": [],
+    "certifications": [],
+    "languages": [],
+    "interests": [],
+    "enabledSections": ["summary", "experience", "education", "skills", "projects", "certifications"],
+    "sectionOrder": ["summary", "experience", "education", "skills", "projects", "certifications"]
+  }
+}

@@ -32,8 +32,30 @@
 
 .editor-toolbar-actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 7px;
   flex: 0 0 auto;
+}
+
+.resume-template-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #657084;
+  font-size: 10px;
+}
+
+.resume-template-switch select {
+  min-height: 35px;
+  max-width: 145px;
+  padding: 0 7px;
+  border: 1px solid #d5deeb;
+  border-radius: 7px;
+  color: #29364a;
+  background: #fff;
+  font: inherit;
+  font-size: 10px;
 }
 
 .editor-preview-action,
@@ -227,6 +249,48 @@
   cursor: pointer;
 }
 
+.resume-add-entry:disabled {
+  color: #8791a2;
+  cursor: not-allowed;
+  opacity: .7;
+}
+
+.resume-add-entry-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.resume-limit-hint,
+.resume-field-counter {
+  color: #6f7b8e;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.resume-field-counter {
+  align-self: flex-end;
+}
+
+.resume-content-warning {
+  flex: 0 0 auto;
+  max-height: 150px;
+  overflow: auto;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid #e9bd6e;
+  border-radius: 8px;
+  color: #65450b;
+  background: #fff8e9;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.resume-content-warning p {
+  margin-top: 5px;
+}
+
 .resume-photo-control {
   display: flex;
   align-items: center;
@@ -324,6 +388,68 @@
 .live-preview-pane {
   min-height: 0;
   height: 100%;
+}
+
+.live-preview-toolbar {
+  height: auto;
+  min-height: 42px;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.live-preview-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.live-preview-toolbar .editor-download-action {
+  width: auto;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 9px;
+  display: inline-flex;
+  gap: 5px;
+  color: #fff;
+}
+
+.live-preview-toolbar .editor-download-action span {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-size: 10px;
+}
+
+.live-preview-zoom {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d9dfeb;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.editor-navbar .editor-nav-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 35px;
+  padding: 0 10px;
+  border: 1px solid #3169e8;
+  border-radius: 7px;
+  background: #3169e8;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.editor-navbar .editor-nav-download:disabled {
+  opacity: .55;
+  cursor: wait;
 }
 
 .resume-paper-wrap {
@@ -484,10 +610,29 @@
 
   .editor-toolbar-actions {
     width: 100%;
+    flex-wrap: wrap;
   }
 
   .editor-toolbar-actions button {
     flex: 1;
+  }
+
+  .live-preview-toolbar {
+    padding: 5px 8px;
+  }
+
+  .live-preview-toolbar-actions {
+    gap: 4px;
+  }
+
+  .live-preview-toolbar .editor-download-action {
+    width: 32px;
+    min-width: 32px;
+    padding: 0;
+  }
+
+  .live-preview-toolbar .editor-download-action span {
+    display: none;
   }
 
   .dashboard.dashboard-view-editor .resume-editor {
@@ -523,5 +668,17 @@
 
   .resume-confirm-overlay {
     padding: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .editor-navbar .editor-nav-download {
+    width: 35px;
+    min-width: 35px;
+    padding: 0;
+  }
+
+  .editor-navbar .editor-nav-download span {
+    display: none;
   }
 }

@@ -1,6 +1,22 @@
-import React from 'react'
+import React, { useState } from 'react'
 import LogoImage from '../../assets/ResumeXlogo.jpg'
-const RegisterPanel = ({onSignIn }) => {
+import GoogleSignInButton from './GoogleSignInButton.jsx'
+import PasswordField from './PasswordField.jsx'
+const RegisterPanel = ({ onSignIn, onRegister, registerError, onGoogleLogin, googleError, onGoogleError }) => {
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [error, setError] = useState('')
+  const submit = async (event) => {
+    event.preventDefault()
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.')
+      return
+    }
+    setError('')
+    await onRegister({ name, email, password })
+  }
   return (
     <div className='register-panel'>
         <div className='register-panel-top'>
@@ -13,25 +29,22 @@ const RegisterPanel = ({onSignIn }) => {
             <h4>Join ResumeX to build your proffesional dream resume.</h4>
             </div>
         </div>
-        <div className='register-panel-center'>
+        <form className='register-panel-center' onSubmit={submit}>
              <div className="login-input register-name-field">
-        <input type="text" placeholder="Full name" />
+        <input type="text" placeholder="Full name" required value={name} onChange={e => setName(e.target.value)} />
     </div>
 
     <div className="login-input">
-        <input type="email" placeholder="Email address" />
+        <input type="email" placeholder="Email address" required value={email} onChange={e => setEmail(e.target.value)} />
     </div>
 
-    <div className="login-input">
-        <input type="password" placeholder="Password" />
-    </div>
+    <PasswordField placeholder="Password (at least 8 characters)" minLength={8} required value={password} onChange={e => setPassword(e.target.value)} />
 
-    <div className="login-input">
-        <input type="password" placeholder="Confirm password" />
-    </div>
-        </div>
+    <PasswordField placeholder="Confirm password" autoComplete="new-password" required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} />
+        {error && <p className="login-error" role="alert">{error}</p>}
+        {registerError && <p className="login-error" role="alert">{registerError}</p>}
         <div className='register-panel-bottom'>
-    <button type="button" className="signin-btn">
+    <button type="submit" className="signin-btn">
         Create Account <span>→</span>
     </button>
 
@@ -41,13 +54,8 @@ const RegisterPanel = ({onSignIn }) => {
         <span></span>
     </div>
 
-    <button type="button" className="google-btn">
-        <img
-            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-            alt="Google"
-        />
-        Continue with Google
-    </button>
+    <GoogleSignInButton onCredential={onGoogleLogin} onError={onGoogleError} />
+    {googleError && <p className="login-error" role="alert">{googleError}</p>}
 
     <div className="create-account">
         <p>Already have an account?</p>
@@ -59,6 +67,7 @@ const RegisterPanel = ({onSignIn }) => {
         </a>
     </div>
         </div>
+        </form>
     </div>
   )
 }

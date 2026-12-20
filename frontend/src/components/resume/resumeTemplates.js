@@ -7,6 +7,10 @@ export const resumeTemplates = [
     description: 'A refined editorial resume with balanced experience and education columns.',
     supportsPhoto: false,
     sections: ['experience', 'education', 'achievements', 'skills'],
+    contentLimits: {
+      entries: { experience: 2, education: 2, achievements: 3, skills: 8, projects: 0, certifications: 0, languages: 0, interests: 0 },
+      characters: { summary: 0, description: 320, educationDescription: 180, projectDescription: 0, listItem: 44 },
+    },
   },
   {
     id: 'bold',
@@ -16,6 +20,10 @@ export const resumeTemplates = [
     description: 'A confident black-and-gold design for visual portfolios and creative roles.',
     supportsPhoto: true,
     sections: ['summary', 'experience', 'education', 'skills', 'projects', 'interests'],
+    contentLimits: {
+      entries: { experience: 2, education: 1, achievements: 0, skills: 6, projects: 1, certifications: 0, languages: 0, interests: 3 },
+      characters: { summary: 420, description: 280, educationDescription: 160, projectDescription: 240, listItem: 44 },
+    },
   },
   {
     id: 'minimal',
@@ -25,6 +33,10 @@ export const resumeTemplates = [
     description: 'A clean single-column layout that keeps your experience easy to scan.',
     supportsPhoto: false,
     sections: ['summary', 'experience', 'education', 'skills', 'projects', 'certifications'],
+    contentLimits: {
+      entries: { experience: 2, education: 2, achievements: 0, skills: 8, projects: 1, certifications: 2, languages: 0, interests: 0 },
+      characters: { summary: 480, description: 300, educationDescription: 180, projectDescription: 250, listItem: 48 },
+    },
   },
   {
     id: 'wave',
@@ -34,6 +46,10 @@ export const resumeTemplates = [
     description: 'A striking wave header and spacious two-column layout for creative careers.',
     supportsPhoto: true,
     sections: ['summary', 'education', 'experience', 'skills', 'projects', 'languages', 'interests'],
+    contentLimits: {
+      entries: { experience: 2, education: 1, achievements: 0, skills: 6, projects: 1, certifications: 0, languages: 2, interests: 3 },
+      characters: { summary: 360, description: 240, educationDescription: 140, projectDescription: 220, listItem: 42 },
+    },
   },
 ]
 
@@ -160,7 +176,7 @@ export function createEmptyResumeData(templateId) {
   const sample = sampleResumes[template.id] || sampleResumes.minimal
   const blankList = (section) => {
     const examples = sample[section] || []
-    const count = Math.max(1, examples.length)
+    const count = Math.min(1, getTemplate(template.id).contentLimits.entries[section] || 0)
     return Array.from({ length: count }, (_, index) => {
       const example = examples[index]
       if (typeof example === 'string' || !example) return ''
@@ -198,6 +214,28 @@ export function createEmptyResumeData(templateId) {
   }
 }
 
+export function adaptResumeToTemplate(resume, templateId) {
+  const template = getTemplate(templateId)
+  const empty = createEmptyResumeData(templateId)
+  const sectionOrder = Array.isArray(resume.sectionOrder) ? resume.sectionOrder : []
+  const preservedOrder = sectionOrder.filter((section) => template.sections.includes(section))
+  const data = {
+    ...empty,
+    ...resume,
+    personal: { ...empty.personal, ...resume.personal },
+    enabledSections: [...template.sections],
+    sectionOrder: [...new Set([...preservedOrder, ...template.sections])],
+  }
+  for (const key of Object.keys(empty)) {
+    if (Array.isArray(empty[key]) && !Array.isArray(resume[key])) data[key] = empty[key]
+  }
+  return data
+}
+
 export function getTemplate(templateId) {
   return resumeTemplates.find((template) => template.id === templateId) || resumeTemplates[0]
+}
+
+export function getEntryLimit(templateId, section) {
+  return getTemplate(templateId).contentLimits.entries[section] ?? 0
 }
