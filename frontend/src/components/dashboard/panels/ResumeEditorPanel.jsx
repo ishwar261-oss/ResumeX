@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Eye, FileDown, Plus, Trash2, X } from 'lucide-react'
 import ResumeDocument from '../../resume/ResumeDocument.jsx'
 import { adaptResumeToTemplate, createEmptyResumeData, getEntryLimit, getTemplate, resumeTemplates } from '../../resume/resumeTemplates.js'
@@ -115,7 +115,7 @@ function AddEntryButton({ label, count, limit, onAdd }) {
   </div>
 }
 
-export default function ResumeEditorPanel({ template, userId, accessToken, resumeId, initialResumeData, onSwitchTemplate, onRegisterDownload, onSaved }) {
+export default function ResumeEditorPanel({ template, userId, accessToken, resumeId, initialResumeData, onSwitchTemplate, onRegisterDownload, onAuthExpired, onSaved }) {
   const selectedTemplate = useMemo(() => getTemplate(template?.id), [template?.id])
   const storageKey = `resumex-resume-draft-v2:${userId || 'guest'}:${selectedTemplate.id}`
   const pageSize = useMemo(() => readPageSize(), [])
@@ -125,32 +125,38 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
     : readDraft(storageKey, selectedTemplate.id))
   const [serverResumeId, setServerResumeId] = useState(resumeId || null)
   const [notice, setNotice] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
   const [zoom, setZoom] = useState(0.58)
   const [fullPreview, setFullPreview] = useState(false)
-  const [showClearConfirm, setShowClearConfirm] = useState(false)
-  const [pageOverflow, setPageOverflow] = useState(false)
   const [autoSaveEnabled, setAutoSaveEnabled] = useState(getAutoSavePreference)
   const documentRef = useRef(null)
   const fileInputRef = useRef(null)
+  const downloadInProgressRef = useRef(false)
+  const saveInProgressRef = useRef(false)
   const sections = resume.enabledSections || selectedTemplate.sections
   const orderedSections = (resume.sectionOrder || sections).filter((section) => sections.includes(section))
-  const overLimitSections = selectedTemplate.sections.filter((section) => Array.isArray(resume[section]) && resume[section].length > getEntryLimit(selectedTemplate.id, section))
-  const contentWarnings = []
   const characterLimits = selectedTemplate.contentLimits.characters
-  if (selectedTemplate.sections.includes('summary') && resume.summary?.length > characterLimits.summary)
-    contentWarnings.push(`Professional summary is over ${characterLimits.summary} characters.`)
-  for (const [section, entries] of Object.entries(resume)) {
-    if (!selectedTemplate.sections.includes(section) || !Array.isArray(entries)) continue
-    entries.forEach((entry, index) => {
-      const description = typeof entry === 'string' ? entry : entry?.description
-      const descriptionLimit = section === 'education' ? characterLimits.educationDescription : section === 'projects' ? characterLimits.projectDescription : characterLimits.description
-      if (description && descriptionLimit > 0 && description.length > descriptionLimit)
-        contentWarnings.push(`${sectionLabels[section] || section} entry ${index + 1} has a description over ${descriptionLimit} characters.`)
-      if (typeof entry === 'string' && characterLimits.listItem > 0 && entry.length > characterLimits.listItem)
-        contentWarnings.push(`${listEntryLabels[section] || section} ${index + 1} is over ${characterLimits.listItem} characters.`)
-    })
-  }
-  const hasContentWarnings = pageOverflow || overLimitSections.length > 0 || contentWarnings.length > 0
+  const previewResume = useMemo(() => {
+    const projected = { ...resume, personal: { ...resume.personal } }
+    if (characterLimits.summary > 0 && typeof projected.summary === 'string')
+      projected.summary = projected.summary.slice(0, characterLimits.summary)
+    projected.personal.name = projected.personal.name.slice(0, 60)
+    projected.personal.title = projected.personal.title.slice(0, 70)
+    for (const section of selectedTemplate.sections) {
+      if (!Array.isArray(projected[section])) continue
+      const descriptionLimit = section === 'education'
+        ? characterLimits.educationDescription
+        : section === 'projects' ? characterLimits.projectDescription : characterLimits.description
+      projected[section] = projected[section]
+        .slice(0, getEntryLimit(selectedTemplate.id, section))
+        .map((entry) => {
+          if (typeof entry === 'string') return characterLimits.listItem > 0 ? entry.slice(0, characterLimits.listItem) : entry
+          if (!entry || typeof entry !== 'object' || !entry.description || descriptionLimit <= 0) return entry
+          return { ...entry, description: entry.description.slice(0, descriptionLimit) }
+        })
+    }
+    return projected
+  }, [resume, selectedTemplate, characterLimits])
 
   useEffect(() => {
     const handleSettingsUpdate = (event) => {
@@ -161,7 +167,6 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
   }, [])
 
   useEffect(() => {
-    setServerResumeId(resumeId || null)
     if (!resumeId || !accessToken || initialResumeData) return
     let cancelled = false
     fetch(`${API_BASE_URL}/api/resumes/${resumeId}`, { headers: { Authorization: `Bearer ${accessToken}` } })
@@ -190,7 +195,7 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
       setPageOverflow(element.scrollHeight > element.clientHeight + 2 || element.scrollWidth > element.clientWidth + 2)
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [resume, selectedTemplate.id, pageSize])
+  }, [previewResume, selectedTemplate.id, pageSize])
 
   const updatePersonal = (key, value) => {
     setResume((current) => ({ ...current, personal: { ...current.personal, [key]: value } }))
@@ -227,15 +232,6 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
     }))
   }
 
-  const enableSection = (section) => {
-    if (sections.includes(section) || !selectedTemplate.sections.includes(section)) return
-    setResume((current) => ({
-      ...current,
-      enabledSections: [...current.enabledSections, section],
-      sectionOrder: current.sectionOrder.includes(section) ? current.sectionOrder : [...current.sectionOrder, section],
-    }))
-  }
-
   const disableSection = (section) => {
     setResume((current) => ({ ...current, enabledSections: current.enabledSections.filter((item) => item !== section) }))
   }
@@ -268,11 +264,7 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
     reader.readAsDataURL(file)
   }
 
-  const downloadPdf = async () => {
-    if (hasContentWarnings) {
-      setNotice('Review the content warnings before exporting this resume.')
-      return
-    }
+  const downloadPdf = useCallback(async () => {
     if (!resume.personal.name.trim()) {
       setNotice('Add your name before downloading your resume.')
       return
@@ -281,6 +273,8 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
       setNotice('The resume preview is not ready yet. Try again in a moment.')
       return
     }
+    if (downloadInProgressRef.current) return
+    downloadInProgressRef.current = true
     setNotice('Preparing your PDF…')
     const filename = `${resume.personal.name.trim().replace(/[^\w-]+/g, '-')}-resume.pdf`
     try {
@@ -312,11 +306,15 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
     } catch (error) {
       console.error('Unable to create the resume PDF.', error)
       setNotice('PDF export failed. Please try again.')
+    } finally {
+      downloadInProgressRef.current = false
     }
-  }
+  }, [pageSize, resume.personal.name])
 
   const downloadPdfRef = useRef(downloadPdf)
-  downloadPdfRef.current = downloadPdf
+  useEffect(() => {
+    downloadPdfRef.current = downloadPdf
+  }, [downloadPdf])
   useEffect(() => {
     if (!onRegisterDownload) return undefined
     const handler = () => downloadPdfRef.current?.()
@@ -324,29 +322,14 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
     return () => onRegisterDownload(null)
   }, [onRegisterDownload])
 
-  const clearDraft = () => {
-    const freshResume = createEmptyResumeData(selectedTemplate.id)
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(freshResume))
-    } catch (error) {
-      console.error('Unable to save the reset resume draft.', error)
-      setNotice('The reset draft could not be saved in this browser.')
-      return
-    }
-    setResume(freshResume)
-    setShowClearConfirm(false)
-    setNotice('All resume details were cleared.')
-  }
-
   const saveDraft = async () => {
-    if (hasContentWarnings) {
-      setNotice('Review the content warnings before saving this resume to your account.')
-      return
-    }
     if (!accessToken) {
       setNotice('Sign in again before saving to your account.')
       return
     }
+    if (saveInProgressRef.current) return
+    saveInProgressRef.current = true
+    setIsSaving(true)
     const title = resume.personal.name.trim() || 'Untitled resume'
     const payload = { templateId: selectedTemplate.id, title, data: resume }
     try {
@@ -356,14 +339,31 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
         body: JSON.stringify(payload),
       })
-      const result = response.status === 204 ? {} : await response.json()
-      if (!response.ok) throw new Error(result.message || 'Could not save this resume to your account.')
-      setServerResumeId(result.id)
-      onSaved?.(result.id)
+      const responseText = await response.text()
+      let result = {}
+      if (responseText.trim()) {
+        try {
+          result = JSON.parse(responseText)
+        } catch {
+          if (!response.ok) throw new Error(`Save failed (${response.status}): ${responseText.slice(0, 180)}`)
+        }
+      }
+      if (response.status === 401) {
+        onAuthExpired?.()
+        return
+      }
+      if (!response.ok) throw new Error(result.message || `Could not save this resume to your account (${response.status}).`)
+      const locationId = response.headers.get('Location')?.split('/').filter(Boolean).at(-1)
+      const savedId = result.id || locationId || serverResumeId
+      if (savedId) setServerResumeId(savedId)
+      onSaved?.(savedId)
       setNotice('Resume saved to your account.')
     } catch (error) {
       console.error('Unable to save the resume draft.', error)
       setNotice(error.message || 'Resume could not be saved.')
+    } finally {
+      saveInProgressRef.current = false
+      setIsSaving(false)
     }
   }
 
@@ -445,17 +445,10 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
               {resumeTemplates.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
             </select>
           </label>
-          <button type="button" className="editor-preview-action" onClick={saveDraft} disabled={hasContentWarnings}>Save to Account</button>
-          <button type="button" className="editor-preview-action" onClick={() => setFullPreview(true)} disabled={hasContentWarnings}><Eye size={15} /> Full Preview</button>
+          <button type="button" className="editor-preview-action" onClick={saveDraft} disabled={isSaving}>{isSaving ? 'Saving…' : 'Save to Account'}</button>
+          <button type="button" className="editor-preview-action" onClick={() => setFullPreview(true)}><Eye size={15} /> Full Preview</button>
         </div>
       </div>
-      {hasContentWarnings && <div className="resume-content-warning" role="alert">
-        <strong>This resume needs changes to fit the selected page.</strong>
-        {pageOverflow && <p>The rendered content exceeds the fixed page area. Shorten text or remove content until the preview fits.</p>}
-        {overLimitSections.map((section) => <p key={section}>{sectionLabels[section]} has {resume[section].length} entries; {selectedTemplate.name} supports {getEntryLimit(selectedTemplate.id, section)}. Nothing was removed. Delete the extra entries or choose a template with more capacity.</p>)}
-        {contentWarnings.map((warning) => <p key={warning}>{warning}</p>)}
-        <p>Account save, full preview, and PDF export are paused while these warnings remain. Your editor draft is preserved.</p>
-      </div>}
       <div className="editor-tabs" aria-label="Resume sections">{orderedSections.map((section) => <a key={section} href={`#editor-${section}`}>{sectionLabels[section]}</a>)}</div>
       <div className="editor-sections">
         <section className="editor-section" id="editor-personal">
@@ -475,15 +468,6 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
           </div>}
         </section>
         {orderedSections.map((section) => renderRepeatableSection(section))}
-        <section className="editor-section add-resume-section">
-          <label htmlFor="add-resume-section">Add a section</label>
-          <select id="add-resume-section" value="" onChange={(event) => enableSection(event.target.value)}>
-            <option value="" disabled>Choose a section to add…</option>
-            {selectedTemplate.sections.filter((section) => !sections.includes(section)).map((section) => <option value={section} key={section}>{sectionLabels[section]}</option>)}
-          </select>
-          <p className="editor-section-help">Add optional sections, or add multiple entries within a section using its Add button.</p>
-          <button className="editor-reset-button" type="button" onClick={() => setShowClearConfirm(true)}>Clear all resume details</button>
-        </section>
       </div>
       {notice && <p className="editor-notice" role="status">{notice}</p>}
     </div>
@@ -495,7 +479,7 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
       <div className="resume-paper-wrap">
         <div className="resume-paper-container" style={{ width: `${pageDimensions.width * zoom}px`, height: `${pageDimensions.height * zoom}px` }}>
           <div className="resume-paper-scale" style={{ width: `${pageDimensions.width}px`, height: `${pageDimensions.height}px`, transform: `scale(${zoom})` }}>
-            <ResumeDocument documentRef={documentRef} className="resume-editor-document" template={selectedTemplate} resume={resume} pageSize={pageSize} showGuidance />
+            <ResumeDocument documentRef={documentRef} className="resume-editor-document" template={selectedTemplate} resume={previewResume} pageSize={pageSize} showGuidance />
           </div>
         </div>
       </div>
@@ -505,15 +489,8 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
     }}>
       <section className="full-preview-dialog" role="dialog" aria-modal="true" aria-label="Full resume preview">
         <header><div><h2>Resume Preview</h2><p>{selectedTemplate.name} · {pageSize} page</p></div><button type="button" onClick={() => setFullPreview(false)} aria-label="Close preview"><X size={19} /></button></header>
-        <div className="full-preview-document"><ResumeDocument template={selectedTemplate} resume={resume} pageSize={pageSize} showGuidance /></div>
+        <div className="full-preview-document"><ResumeDocument template={selectedTemplate} resume={previewResume} pageSize={pageSize} showGuidance /></div>
         <footer><button type="button" className="editor-preview-action" onClick={() => setFullPreview(false)}>Back to editor</button><button type="button" className="editor-download-action" onClick={downloadPdf}><FileDown size={15} /> Download PDF</button></footer>
-      </section>
-    </div>}
-    {showClearConfirm && <div className="resume-confirm-overlay" role="presentation">
-      <section className="resume-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="resume-reset-title">
-        <h2 id="resume-reset-title">Reset this resume?</h2>
-        <p>This permanently clears all the information in this draft. It will not restore example details.</p>
-        <div><button type="button" className="editor-preview-action" onClick={() => setShowClearConfirm(false)}>Cancel</button><button type="button" className="editor-download-action" onClick={clearDraft}>Reset draft</button></div>
       </section>
     </div>}
   </section>

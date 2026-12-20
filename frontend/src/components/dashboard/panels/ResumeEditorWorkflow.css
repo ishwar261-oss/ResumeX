@@ -452,6 +452,22 @@
   cursor: wait;
 }
 
+.editor-reset-toolbar-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 35px;
+  padding: 0 9px;
+  border: 1px solid #e4caca;
+  border-radius: 7px;
+  color: #8d3d42;
+  background: #fff;
+  font-size: 10px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
 .resume-paper-wrap {
   align-items: flex-start;
   justify-content: center;

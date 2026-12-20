@@ -106,10 +106,20 @@ const App = () => {
     setLoginError('');
   };
 
+  const handleExpiredSession = () => {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+    localStorage.removeItem(USER_STORAGE_KEY);
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    setIsAuthenticated(false);
+    setUserId('');
+    setPassword('');
+    setLoginError('Your session has expired. Sign in again to save your resume to your account. Your browser draft is preserved.');
+  };
+
   return (
     isAuthenticated ? (
       <div className='dashboard-page'>
-        <Dashboard onLogout={handleLogout} userId={userId} accessToken={localStorage.getItem(TOKEN_STORAGE_KEY)} />
+        <Dashboard onLogout={handleLogout} onAuthExpired={handleExpiredSession} userId={userId} accessToken={localStorage.getItem(TOKEN_STORAGE_KEY)} />
       </div>
     ) : (
       <div className='loginPage-container'>

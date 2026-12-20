@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import NavPanel from './navPanel.jsx'
 import DashboardMiddle from './dashboardMid.jsx'
 import NavBar from './navbar.jsx'
@@ -13,7 +13,7 @@ import './dashboardPanels.css'
 
 const titles = { dashboard: 'Dashboard', resumes: 'My Resumes', templates: 'Templates', ai: 'AI Assistant', profile: 'Profile', settings: 'Settings', editor: 'My Professional Resume', logout: 'Logout' }
 
-export default function Dashboard({ onLogout, userId, accessToken }) {
+export default function Dashboard({ onLogout, onAuthExpired, userId, accessToken }) {
   const [activePanel, setActivePanel] = useState('dashboard')
   const [selectedTemplate, setSelectedTemplate] = useState(null)
   const [theme, setTheme] = useState(() => localStorage.getItem('resumex-theme') || 'light')
@@ -22,6 +22,7 @@ export default function Dashboard({ onLogout, userId, accessToken }) {
   const [templateCarryData, setTemplateCarryData] = useState(null)
   const [resumeRevision, setResumeRevision] = useState(0)
   const [editorDownload, setEditorDownload] = useState(null)
+  const registerEditorDownload = useCallback((handler) => setEditorDownload(() => handler), [])
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     localStorage.setItem('resumex-theme', theme)
@@ -42,7 +43,7 @@ export default function Dashboard({ onLogout, userId, accessToken }) {
     ai: <AIAssistantPanel />,
     profile: <ProfilePanel />,
     settings: <SettingsPanel />,
-    editor: <ResumeEditorPanel key={`${userId}-${selectedTemplate?.id}-${selectedResumeId || 'new'}`} template={selectedTemplate} userId={userId} accessToken={accessToken} resumeId={selectedResumeId} initialResumeData={templateCarryData} onSwitchTemplate={switchEditorTemplate} onRegisterDownload={setEditorDownload} onSaved={resumeSaved} />,
+    editor: <ResumeEditorPanel key={`${userId}-${selectedTemplate?.id}`} template={selectedTemplate} userId={userId} accessToken={accessToken} resumeId={selectedResumeId} initialResumeData={templateCarryData} onSwitchTemplate={switchEditorTemplate} onRegisterDownload={registerEditorDownload} onAuthExpired={onAuthExpired} onSaved={resumeSaved} />,
     logout: <LogoutPanel onCancel={() => setActivePanel('dashboard')} onConfirm={onLogout} />,
   }[activePanel]
 
