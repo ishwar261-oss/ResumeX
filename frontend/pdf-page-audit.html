@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="UTF-8"><title>PDF page count audit</title></head><body>
+<div id="root"></div><pre id="result">running</pre>
+<script type="module">
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import html2pdf from 'html2pdf.js'
+import ResumeDocument from '/src/components/resume/ResumeDocument.jsx'
+import { createTemplatePreviewData, getTemplate } from '/src/components/resume/resumeTemplates.js'
+
+createRoot(document.getElementById('root')).render(React.createElement(ResumeDocument, { template: getTemplate('editorial'), resume: createTemplatePreviewData('editorial') }))
+setTimeout(async () => {
+  const source = document.querySelector('.resume-document')
+  const results = []
+  for (const page of [{ name: 'A4', width: '210mm', height: '297mm', format: 'a4' }, { name: 'A4-short0.5', width: '210mm', height: '296.5mm', format: 'a4' }, { name: 'A4-short1', width: '210mm', height: '296mm', format: 'a4' }, { name: 'A4-0.5mm', width: '209.5mm', height: '296.5mm', format: 'a4' }, { name: 'Letter', width: '8.5in', height: '11in', format: 'letter' }]) {
+    const clone = source.cloneNode(true)
+    Object.assign(clone.style, { width: page.width, height: page.height, margin: '0', overflow: 'hidden', boxShadow: 'none', breakAfter: 'avoid', pageBreakAfter: 'avoid' })
+    const dataUrl = await html2pdf().set({ margin: 0, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 1, backgroundColor: '#fff' }, jsPDF: { unit: 'pt', format: page.format, orientation: 'portrait' }, pagebreak: { mode: [] } }).from(clone).outputPdf('datauristring')
+    const raw = atob(dataUrl.split(',')[1])
+    results.push({ page: page.name, pages: (raw.match(/\/Type \/Page\b/g) || []).length })
+  }
+  document.getElementById('result').textContent = JSON.stringify(results)
+  document.body.dataset.auditComplete = 'true'
+}, 250)
+</script></body></html>

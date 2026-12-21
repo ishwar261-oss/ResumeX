@@ -14,7 +14,7 @@ const DashboardRight = () => {
 
       <div className="dashboard-right-content-top">
 
-        <div className="resume-asst">
+        <div className="dashboard-workspace-summary">
           <h3>Quick Stats <ChartNoAxesColumn size={17} /></h3>
           <p>Your resume workspace at a glance</p>
         </div>

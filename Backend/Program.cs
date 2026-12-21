@@ -1,8 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Net;
-using System.Net.Mail;
 using Backend.Data;
 using Google.Apis.Auth;
 using Microsoft.AspNetCore.Identity;
@@ -33,7 +31,7 @@ if (app.Environment.IsDevelopment())
     await db.Database.MigrateAsync();
 }
 else
-{
+{j
     app.UseHsts();
 }
 
@@ -80,65 +78,6 @@ app.MapPost("/api/auth/login", async (LoginRequest request, ResumeXDbContext db,
     var token = await CreateSessionAsync(account, db);
     return Results.Ok(AccountResult(account, token));
 }).WithName("LoginAccount");
-
-app.MapPost("/api/auth/forgot-password", async (PasswordResetRequest request, ResumeXDbContext db,
-    IHostEnvironment environment, IConfiguration configuration) =>
-{
-    var response = new Dictionary<string, string>
-    {
-        ["message"] = "If an account exists for that email, password reset instructions are available."
-    };
-    if (!environment.IsDevelopment() && !IsEmailConfigured(configuration))
-        return Results.Problem("Password reset email delivery is not configured.", statusCode: StatusCodes.Status503ServiceUnavailable);
-
-    var email = NormalizeEmail(request.Email);
-    var account = email is null ? null : await db.Accounts.SingleOrDefaultAsync(item => item.Email == email);
-    if (account is not null)
-    {
-        var token = CreateOpaqueToken();
-        db.PasswordResets.Add(new PasswordResetEntity
-        {
-            Id = Guid.NewGuid(), AccountId = account.Id, TokenHash = HashToken(token),
-            ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(15)
-        });
-        await db.SaveChangesAsync();
-        if (environment.IsDevelopment()) response["resetToken"] = token;
-        else
-        {
-            try { await SendPasswordResetEmailAsync(configuration, account.Email, token); }
-            catch
-            {
-                var tokenHash = HashToken(token);
-                db.PasswordResets.RemoveRange(db.PasswordResets.Where(item => item.TokenHash == tokenHash));
-                await db.SaveChangesAsync();
-                return Results.Problem("Password reset email could not be sent. Try again later.", statusCode: StatusCodes.Status503ServiceUnavailable);
-            }
-        }
-    }
-    return Results.Ok(response);
-}).WithName("RequestPasswordReset");
-
-app.MapPost("/api/auth/reset-password", async (CompletePasswordResetRequest request,
-    ResumeXDbContext db, IPasswordHasher<AccountEntity> passwordHasher) =>
-{
-    if (string.IsNullOrWhiteSpace(request.Token) || string.IsNullOrWhiteSpace(request.NewPassword) || request.NewPassword.Length < 8)
-        return Results.BadRequest(new { message = "Use a valid reset token and a password with at least 8 characters." });
-    var tokenHash = HashToken(request.Token);
-    var reset = await db.PasswordResets.Include(item => item.Account)
-        .SingleOrDefaultAsync(item => item.TokenHash == tokenHash);
-    if (reset is null || reset.ExpiresAt <= DateTimeOffset.UtcNow)
-    {
-        if (reset is not null) { db.PasswordResets.Remove(reset); await db.SaveChangesAsync(); }
-        return Results.BadRequest(new { message = "This reset token is invalid or expired. Request a new one." });
-    }
-
-    reset.Account.PasswordHash = passwordHasher.HashPassword(reset.Account, request.NewPassword);
-    db.PasswordResets.Remove(reset);
-    var activeSessions = await db.Sessions.Where(session => session.AccountId == reset.AccountId).ToListAsync();
-    db.Sessions.RemoveRange(activeSessions);
-    await db.SaveChangesAsync();
-    return Results.Ok(new { message = "Password reset complete. Sign in with your new password." });
-}).WithName("ResetPassword");
 
 app.MapPost("/api/auth/google", async (GoogleLoginRequest request, ResumeXDbContext db,
     IConfiguration configuration) =>
@@ -251,32 +190,6 @@ static string? NormalizeEmail(string? email) => string.IsNullOrWhiteSpace(email)
 static string CleanTitle(string? title) => string.IsNullOrWhiteSpace(title) ? "Untitled resume" : title.Trim();
 static string CreateOpaqueToken() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 static string HashToken(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
-static bool IsEmailConfigured(IConfiguration configuration) =>
-    !string.IsNullOrWhiteSpace(configuration["Email:SmtpHost"]) &&
-    !string.IsNullOrWhiteSpace(configuration["Email:FromAddress"]) &&
-    !string.IsNullOrWhiteSpace(configuration["Frontend:BaseUrl"]);
-static async Task SendPasswordResetEmailAsync(IConfiguration configuration, string email, string token)
-{
-    var host = configuration["Email:SmtpHost"]!;
-    var from = configuration["Email:FromAddress"]!;
-    var port = configuration.GetValue<int?>("Email:Port") ?? 587;
-    var frontendUrl = configuration["Frontend:BaseUrl"]!.TrimEnd('/');
-    var resetUrl = $"{frontendUrl}/?resetToken={Uri.EscapeDataString(token)}";
-    using var message = new MailMessage(from, email)
-    {
-        Subject = "Reset your ResumeX password",
-        Body = $"Use this link within 15 minutes to reset your ResumeX password:\n\n{resetUrl}\n\nIf you did not request this, you can ignore this email."
-    };
-    using var smtp = new SmtpClient(host, port)
-    {
-        EnableSsl = configuration.GetValue("Email:UseSsl", true),
-        UseDefaultCredentials = false
-    };
-    var userName = configuration["Email:UserName"];
-    var password = configuration["Email:Password"];
-    if (!string.IsNullOrWhiteSpace(userName)) smtp.Credentials = new NetworkCredential(userName, password);
-    await smtp.SendMailAsync(message);
-}
 static string? ReadBearerToken(HttpContext context)
 {
     var header = context.Request.Headers.Authorization.ToString();
@@ -311,7 +224,5 @@ static async Task<AccountEntity?> FindSessionAccountAsync(HttpContext context, R
 
 record RegisterRequest(string? Name, string? Email, string? Password);
 record LoginRequest(string? Email, string? Password);
-record PasswordResetRequest(string? Email);
-record CompletePasswordResetRequest(string? Token, string? NewPassword);
 record GoogleLoginRequest(string? Credential);
 record SaveResumeRequest(string? TemplateId, string? Title, JsonElement Data);

@@ -4,7 +4,6 @@ import GoogleSignInButton from './GoogleSignInButton.jsx'
 import PasswordField from './PasswordField.jsx'
 const LeftContent = ({
   onCreateAccount,
-  onForgotPassword,
   userId,
   password,
   loginError,
@@ -48,14 +47,6 @@ const LeftContent = ({
             <input type="checkbox" defaultChecked />
             <span>Remember me</span>
           </label>
-
-          <a
-  href="#"
-  onClick={(e) => {
-    e.preventDefault()
-    onForgotPassword()
-  }}
->Forgot password?</a>
 
         </div>
          <button type="submit" className="signin-btn">

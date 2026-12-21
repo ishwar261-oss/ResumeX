@@ -51,33 +51,6 @@ namespace Backend.Migrations
                     b.ToTable("Accounts");
                 });
 
-            modelBuilder.Entity("Backend.Data.PasswordResetEntity", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTimeOffset>("ExpiresAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("TokenHash")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AccountId");
-
-                    b.HasIndex("TokenHash")
-                        .IsUnique();
-
-                    b.ToTable("PasswordResets");
-                });
-
             modelBuilder.Entity("Backend.Data.ResumeEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -143,17 +116,6 @@ namespace Backend.Migrations
                     b.ToTable("Sessions");
                 });
 
-            modelBuilder.Entity("Backend.Data.PasswordResetEntity", b =>
-                {
-                    b.HasOne("Backend.Data.AccountEntity", "Account")
-                        .WithMany("PasswordResets")
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Account");
-                });
-
             modelBuilder.Entity("Backend.Data.ResumeEntity", b =>
                 {
                     b.HasOne("Backend.Data.AccountEntity", "Account")
@@ -178,8 +140,6 @@ namespace Backend.Migrations
 
             modelBuilder.Entity("Backend.Data.AccountEntity", b =>
                 {
-                    b.Navigation("PasswordResets");
-
                     b.Navigation("Resumes");
 
                     b.Navigation("Sessions");

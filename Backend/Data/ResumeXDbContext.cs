@@ -6,7 +6,6 @@ public sealed class ResumeXDbContext(DbContextOptions<ResumeXDbContext> options)
 {
     public DbSet<AccountEntity> Accounts => Set<AccountEntity>();
     public DbSet<SessionEntity> Sessions => Set<SessionEntity>();
-    public DbSet<PasswordResetEntity> PasswordResets => Set<PasswordResetEntity>();
     public DbSet<ResumeEntity> Resumes => Set<ResumeEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -30,15 +29,6 @@ public sealed class ResumeXDbContext(DbContextOptions<ResumeXDbContext> options)
                 .HasForeignKey(session => session.AccountId).OnDelete(DeleteBehavior.Cascade);
         });
 
-        modelBuilder.Entity<PasswordResetEntity>(entity =>
-        {
-            entity.HasKey(reset => reset.Id);
-            entity.Property(reset => reset.TokenHash).HasMaxLength(64).IsRequired();
-            entity.HasIndex(reset => reset.TokenHash).IsUnique();
-            entity.HasOne(reset => reset.Account).WithMany(account => account.PasswordResets)
-                .HasForeignKey(reset => reset.AccountId).OnDelete(DeleteBehavior.Cascade);
-        });
-
         modelBuilder.Entity<ResumeEntity>(entity =>
         {
             entity.HasKey(resume => resume.Id);
@@ -59,7 +49,6 @@ public sealed class AccountEntity
     public string Email { get; set; } = "";
     public string PasswordHash { get; set; } = "";
     public ICollection<SessionEntity> Sessions { get; set; } = new List<SessionEntity>();
-    public ICollection<PasswordResetEntity> PasswordResets { get; set; } = new List<PasswordResetEntity>();
     public ICollection<ResumeEntity> Resumes { get; set; } = new List<ResumeEntity>();
 }
 
@@ -70,15 +59,6 @@ public sealed class SessionEntity
     public AccountEntity Account { get; set; } = null!;
     public string TokenHash { get; set; } = "";
     public DateTimeOffset CreatedAt { get; set; }
-    public DateTimeOffset ExpiresAt { get; set; }
-}
-
-public sealed class PasswordResetEntity
-{
-    public Guid Id { get; set; }
-    public Guid AccountId { get; set; }
-    public AccountEntity Account { get; set; } = null!;
-    public string TokenHash { get; set; } = "";
     public DateTimeOffset ExpiresAt { get; set; }
 }
 

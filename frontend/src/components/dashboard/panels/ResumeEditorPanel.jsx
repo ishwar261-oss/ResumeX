@@ -280,6 +280,15 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
     try {
       const { default: html2pdf } = await import('html2pdf.js')
       const exportDocument = documentRef.current.cloneNode(true)
+      Object.assign(exportDocument.style, {
+        width: pageSize === 'Letter' ? '8.5in' : '210mm',
+        height: pageSize === 'Letter' ? '11in' : '296.5mm',
+        margin: '0',
+        overflow: 'hidden',
+        boxShadow: 'none',
+        breakAfter: 'avoid',
+        pageBreakAfter: 'avoid',
+      })
       exportDocument.querySelectorAll('.resume-guidance-photo').forEach((element) => element.remove())
       exportDocument.querySelectorAll('.resume-guidance').forEach((element) => element.remove())
       exportDocument.querySelectorAll('.resume-contact-list').forEach((list) => {
@@ -300,7 +309,7 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' },
         jsPDF: { unit: 'pt', format: pageSize === 'Letter' ? 'letter' : 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'legacy'] },
+        pagebreak: { mode: [] },
       }).from(exportDocument).save()
       setNotice('Your PDF has been downloaded.')
     } catch (error) {

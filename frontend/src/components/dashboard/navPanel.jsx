@@ -1,11 +1,11 @@
 import React from 'react'
-import { LayoutDashboard, FileText, LayoutGrid, Sparkles, UserRound, Settings, LogOut } from 'lucide-react'
+import { LayoutDashboard, FileText, LayoutGrid, UserRound, LogOut } from 'lucide-react'
 import LogoImg from '../../assets/ResumeXlogo.jpg'
 
 const items = [
   ['dashboard', 'Dashboard', LayoutDashboard], ['resumes', 'My Resumes', FileText],
-  ['templates', 'Templates', LayoutGrid], ['ai', 'AI Assistant', Sparkles],
-  ['profile', 'Profile', UserRound], ['settings', 'Settings', Settings], ['logout', 'Logout', LogOut],
+  ['templates', 'Templates', LayoutGrid],
+  ['profile', 'Profile', UserRound], ['logout', 'Logout', LogOut],
 ]
 
 export default function NavPanel({ activePanel, onNavigate }) {

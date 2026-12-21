@@ -1,9 +1,9 @@
 import React from 'react'
-import { ArrowRight, Plus, Sparkles, WandSparkles, Lightbulb, ChartNoAxesColumn, FileText } from 'lucide-react'
+import { ArrowRight, Plus, Sparkles, LayoutGrid, FileText } from 'lucide-react'
 import YourResumes from './YourResumes.jsx'
 import DashboardRight from './dashboardRight.jsx'
 
-const DashboardMiddle = ({ onCreateResume, onViewTemplates, onTryAssistant }) => (
+const DashboardMiddle = ({ accessToken, onCreateResume, onEditResume, onViewTemplates }) => (
   <main className="dash-middle-content">
     <section className="dashboard-welcome">
       <div className="welcome-copy">
@@ -15,7 +15,7 @@ const DashboardMiddle = ({ onCreateResume, onViewTemplates, onTryAssistant }) =>
       <div className="welcome-art" aria-hidden="true"><FileText size={102} strokeWidth={1.2} /><Sparkles size={28} /></div>
     </section>
 
-    <YourResumes onCreateResume={onCreateResume} />
+    <YourResumes accessToken={accessToken} onCreateResume={onCreateResume} onEditResume={onEditResume} />
 
     <div className="dashboard-lower-grid"><section className="dashboard-recommendations">
       <div className="dashboard-section-heading">
@@ -23,9 +23,9 @@ const DashboardMiddle = ({ onCreateResume, onViewTemplates, onTryAssistant }) =>
         <button className="view-all-resumes" type="button" onClick={onViewTemplates}>Browse templates <ArrowRight size={15}/></button>
       </div>
       <div className="recommendation-list">
-        <button type="button" onClick={onTryAssistant}><WandSparkles size={17} /><span>Enhance descriptions with AI Assist</span><ArrowRight size={16} /></button>
-        <button type="button" onClick={onTryAssistant}><Lightbulb size={17} /><span>Get personalized skill suggestions</span><ArrowRight size={16} /></button>
-        <button type="button" onClick={onTryAssistant}><ChartNoAxesColumn size={17} /><span>Analyze your job match</span><ArrowRight size={16} /></button>
+        <button type="button" onClick={onViewTemplates}><LayoutGrid size={17} /><span>Explore minimalist templates</span><ArrowRight size={16} /></button>
+        <button type="button" onClick={onViewTemplates}><FileText size={17} /><span>Browse professional resume layouts</span><ArrowRight size={16} /></button>
+        <button type="button" onClick={onViewTemplates}><Sparkles size={17} /><span>See all resume designs</span><ArrowRight size={16} /></button>
       </div>
     </section><DashboardRight /></div>
   </main>
