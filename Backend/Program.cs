@@ -31,7 +31,7 @@ if (app.Environment.IsDevelopment())
     await db.Database.MigrateAsync();
 }
 else
-{j
+{
     app.UseHsts();
 }
 
