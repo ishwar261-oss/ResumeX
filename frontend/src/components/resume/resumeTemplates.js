@@ -218,12 +218,19 @@ export function adaptResumeToTemplate(resume, templateId) {
   const template = getTemplate(templateId)
   const empty = createEmptyResumeData(templateId)
   const sectionOrder = Array.isArray(resume.sectionOrder) ? resume.sectionOrder : []
-  const preservedOrder = sectionOrder.filter((section) => template.sections.includes(section))
+  const customSectionIds = Array.isArray(resume.customSections)
+    ? resume.customSections.map((section) => section.id)
+    : []
+  const knownSections = Object.keys(empty).filter((key) => Array.isArray(empty[key]))
+  const preservedOrder = sectionOrder.filter((section) => knownSections.includes(section) || customSectionIds.includes(section))
+  const preservedEnabled = Array.isArray(resume.enabledSections)
+    ? resume.enabledSections.filter((section) => knownSections.includes(section) || customSectionIds.includes(section))
+    : []
   const data = {
     ...empty,
     ...resume,
     personal: { ...empty.personal, ...resume.personal },
-    enabledSections: [...template.sections],
+    enabledSections: [...new Set([...template.sections, ...preservedEnabled, ...customSectionIds])],
     sectionOrder: [...new Set([...preservedOrder, ...template.sections])],
   }
   for (const key of Object.keys(empty)) {

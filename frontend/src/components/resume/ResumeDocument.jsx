@@ -132,6 +132,20 @@ function ResumeSection({ id, resume, showGuidance }) {
 
 function ResumeSections({ sections, resume, showGuidance = false }) {
   return sections.map((id) => {
+    if (id.startsWith('custom-')) {
+      const section = resume.customSections?.find((item) => item.id === id)
+      const entries = section?.entries?.filter((entry) => entry.content?.trim()) || []
+      if (!section || !entries.length) return null
+      return (
+        <section className="resume-document-section resume-custom-section" key={section.id}>
+          <h2>{section.title}</h2>
+          <ul className="resume-bullet-list">
+            {entries.map((entry) => <li key={entry.id}>{entry.content}</li>)}
+          </ul>
+        </section>
+      )
+    }
+
     const values = resume[id]
     const hasContent = id === 'summary'
       ? Boolean(resume.summary?.trim())
@@ -160,7 +174,7 @@ function Photo({ personal, fallback = 'initials', showGuidance = false }) {
   </div>
 }
 
-export default function ResumeDocument({ template, resume, className = '', style, documentRef, pageSize = 'A4', showGuidance = false }) {
+export default function ResumeDocument({ template, resume, className = '', style, documentRef, pageSize = 'A4', showGuidance = false, multiPage = false }) {
   const personal = resume.personal
   const pageClass = pageSize === 'Letter' ? 'resume-page-letter' : ''
   const enabled = resume.enabledSections || template.sections
@@ -177,10 +191,14 @@ export default function ResumeDocument({ template, resume, className = '', style
           <ContactDetails personal={personal} icons showGuidance={showGuidance} />
         </header>
         <div className="editorial-columns">
-          <div><ResumeSections sections={inLayoutOrder(['experience', 'achievements'])} resume={resume} showGuidance={showGuidance} /></div>
-          <div><ResumeSections sections={inLayoutOrder(['education', 'skills'])} resume={resume} showGuidance={showGuidance} /></div>
+          {multiPage
+            ? <ResumeSections sections={sections} resume={resume} showGuidance={showGuidance} />
+            : <>
+                <div><ResumeSections sections={inLayoutOrder(['experience', 'achievements'])} resume={resume} showGuidance={showGuidance} /></div>
+                <div><ResumeSections sections={inLayoutOrder(['education', 'skills'])} resume={resume} showGuidance={showGuidance} /></div>
+              </>}
         </div>
-        <div className="editorial-extra-sections"><ResumeSections sections={sections.filter((id) => !layoutSections.includes(id))} resume={resume} showGuidance={showGuidance} /></div>
+        {!multiPage && <div className="editorial-extra-sections"><ResumeSections sections={sections.filter((id) => !layoutSections.includes(id))} resume={resume} showGuidance={showGuidance} /></div>}
       </article>
     )
   }
@@ -191,13 +209,20 @@ export default function ResumeDocument({ template, resume, className = '', style
       <article ref={documentRef} className={`resume-document resume-template-bold ${pageClass} ${className}`} style={style}>
         <header className="bold-header">
           <div className="bold-photo-panel"><Photo personal={personal} fallback="bold-initials" showGuidance={showGuidance} />{personal.title?.trim() ? <h2>{personal.title}</h2> : showGuidance && <h2><Guidance>Add your professional title</Guidance></h2>}</div>
-          <div className="bold-intro">{personal.name?.trim() ? <><p className="bold-greeting">Hi, I’m</p><h1>{personal.name}</h1></> : showGuidance && <><p className="bold-greeting"><Guidance>Add your name to complete this introduction</Guidance></p><h1><Guidance>Your name</Guidance></h1></>}<ResumeSections sections={inLayoutOrder(['summary'])} resume={resume} showGuidance={showGuidance} /></div>
+          <div className="bold-intro">{personal.name?.trim() ? <><p className="bold-greeting">Hi, I’m</p><h1>{personal.name}</h1></> : showGuidance && <><p className="bold-greeting"><Guidance>Add your name to complete this introduction</Guidance></p><h1><Guidance>Your name</Guidance></h1></>}{!multiPage && <ResumeSections sections={inLayoutOrder(['summary'])} resume={resume} showGuidance={showGuidance} />}</div>
         </header>
         <div className="bold-columns">
-          <aside>{(hasContactDetails(personal) || showGuidance) && <><h2>Contact</h2><ContactDetails personal={personal} icons showGuidance={showGuidance} /></>}<ResumeSections sections={inLayoutOrder(['skills', 'interests'])} resume={resume} showGuidance={showGuidance} /></aside>
-          <div><ResumeSections sections={inLayoutOrder(['experience', 'education', 'projects'])} resume={resume} showGuidance={showGuidance} /></div>
+          {multiPage
+            ? <>
+                {(hasContactDetails(personal) || showGuidance) && <aside><h2>Contact</h2><ContactDetails personal={personal} icons showGuidance={showGuidance} /></aside>}
+                <ResumeSections sections={sections} resume={resume} showGuidance={showGuidance} />
+              </>
+            : <>
+                <aside>{(hasContactDetails(personal) || showGuidance) && <><h2>Contact</h2><ContactDetails personal={personal} icons showGuidance={showGuidance} /></>}<ResumeSections sections={inLayoutOrder(['skills', 'interests'])} resume={resume} showGuidance={showGuidance} /></aside>
+                <div><ResumeSections sections={inLayoutOrder(['experience', 'education', 'projects'])} resume={resume} showGuidance={showGuidance} /></div>
+              </>}
         </div>
-        <div className="bold-extra-sections"><ResumeSections sections={sections.filter((id) => !layoutSections.includes(id))} resume={resume} showGuidance={showGuidance} /></div>
+        {!multiPage && <div className="bold-extra-sections"><ResumeSections sections={sections.filter((id) => !layoutSections.includes(id))} resume={resume} showGuidance={showGuidance} /></div>}
       </article>
     )
   }
@@ -211,10 +236,17 @@ export default function ResumeDocument({ template, resume, className = '', style
           <Photo personal={personal} fallback="wave-initials" showGuidance={showGuidance} />
         </header>
         <div className="wave-columns">
-          <aside><ResumeSections sections={inLayoutOrder(['summary'])} resume={resume} showGuidance={showGuidance} />{(hasContactDetails(personal) || showGuidance) && <><h2 className="resume-contact-title">Contact</h2><ContactDetails personal={personal} icons showGuidance={showGuidance} /></>}<ResumeSections sections={inLayoutOrder(['skills', 'languages', 'interests'])} resume={resume} showGuidance={showGuidance} /></aside>
-          <div><ResumeSections sections={inLayoutOrder(['education', 'experience', 'projects'])} resume={resume} showGuidance={showGuidance} /></div>
+          {multiPage
+            ? <>
+                {(hasContactDetails(personal) || showGuidance) && <aside><h2 className="resume-contact-title">Contact</h2><ContactDetails personal={personal} icons showGuidance={showGuidance} /></aside>}
+                <div><ResumeSections sections={sections} resume={resume} showGuidance={showGuidance} /></div>
+              </>
+            : <>
+                <aside><ResumeSections sections={inLayoutOrder(['summary'])} resume={resume} showGuidance={showGuidance} />{(hasContactDetails(personal) || showGuidance) && <><h2 className="resume-contact-title">Contact</h2><ContactDetails personal={personal} icons showGuidance={showGuidance} /></>}<ResumeSections sections={inLayoutOrder(['skills', 'languages', 'interests'])} resume={resume} showGuidance={showGuidance} /></aside>
+                <div><ResumeSections sections={inLayoutOrder(['education', 'experience', 'projects'])} resume={resume} showGuidance={showGuidance} /></div>
+              </>}
         </div>
-        <div className="wave-extra-sections"><ResumeSections sections={sections.filter((id) => !layoutSections.includes(id))} resume={resume} showGuidance={showGuidance} /></div>
+        {!multiPage && <div className="wave-extra-sections"><ResumeSections sections={sections.filter((id) => !layoutSections.includes(id))} resume={resume} showGuidance={showGuidance} /></div>}
       </article>
     )
   }

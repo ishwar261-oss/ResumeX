@@ -13,6 +13,14 @@
   box-shadow: 0 6px 20px rgb(22 34 56 / 16%);
 }
 
+.resume-document.resume-editor-document,
+.resume-document.full-preview-resume {
+  height: auto;
+  overflow: visible;
+  break-after: auto;
+  page-break-after: auto;
+}
+
 .resume-document.resume-page-letter {
   width: 816px;
   height: 1056px;
@@ -32,16 +40,18 @@
 .resume-document h1 {
   font-size: 31px;
   line-height: 1.08;
+  overflow-wrap: anywhere;
 }
 
 .resume-document h2 {
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .resume-document-section {
   min-width: 0;
   margin: 0 0 22px;
-  break-inside: avoid;
+  break-inside: auto;
 }
 
 .resume-document-section > h2 {
@@ -61,13 +71,23 @@
 
 .resume-entry-heading {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   align-items: baseline;
 }
 
 .resume-entry-heading strong {
+  min-width: 0;
   font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.resume-entry-heading span {
+  max-width: 45%;
+  flex: 0 1 auto;
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 
 .resume-entry-heading span,
@@ -79,6 +99,13 @@
 
 .resume-entry-org {
   margin-top: 2px !important;
+}
+
+.resume-entry-org,
+.resume-entry-location,
+.resume-entry-description,
+.resume-entry-url {
+  overflow-wrap: anywhere;
 }
 
 .resume-entry-description {
@@ -117,9 +144,11 @@
 }
 
 .resume-skills-list li {
+  min-width: 0;
   padding: 4px 8px;
   border-radius: 20px;
   background: #edf1f7;
+  overflow-wrap: anywhere;
 }
 
 .resume-bullet-list {
@@ -130,12 +159,19 @@
 .resume-bullet-list li {
   position: relative;
   padding-left: 13px;
+  overflow-wrap: anywhere;
 }
 
 .resume-bullet-list li::before {
   position: absolute;
   left: 0;
   content: "•";
+}
+
+.resume-custom-section .resume-bullet-list li {
+  break-inside: auto;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .resume-summary {
@@ -421,6 +457,26 @@
   font-family: Arial, "Segoe UI", sans-serif;
 }
 
+.resume-template-editorial.resume-multipage .editorial-columns,
+.resume-template-bold.resume-multipage .bold-columns,
+.resume-template-wave.resume-multipage .wave-columns {
+  display: block;
+}
+
+.resume-template-editorial.resume-multipage .editorial-columns > *,
+.resume-template-bold.resume-multipage .bold-columns > *,
+.resume-template-wave.resume-multipage .wave-columns > * {
+  width: auto;
+  margin-right: 0;
+  margin-left: 0;
+}
+
+.resume-template-minimal.resume-multipage .section-education,
+.resume-template-minimal.resume-multipage .section-skills {
+  display: block;
+  width: auto;
+}
+
 .minimal-header {
   margin-bottom: 18px;
   padding-bottom: 12px;
@@ -512,6 +568,12 @@
     box-shadow: none;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+
+  .resume-document.resume-editor-document,
+  .resume-document.full-preview-resume {
+    height: auto;
+    overflow: visible;
   }
 
   .resume-document.resume-page-letter {

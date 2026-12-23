@@ -355,9 +355,10 @@
 }
 
 .add-resume-section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
 }
 
 .add-resume-section > label {
@@ -367,16 +368,19 @@
 }
 
 .add-resume-section select {
-  max-width: 210px;
+  max-width: none;
+}
+
+.add-resume-section > .resume-field {
+  margin: 0;
+}
+
+.add-resume-section > button {
+  align-self: flex-start;
 }
 
 .add-resume-section > .editor-section-help {
-  grid-column: 1 / -1;
-}
-
-.editor-reset-button {
-  grid-column: 1 / -1;
-  justify-self: start;
+  margin: 0;
 }
 
 .editor-notice {
@@ -491,6 +495,12 @@
   top: 0;
   left: 0;
   transform-origin: top left;
+}
+
+.resume-document.resume-editor-document,
+.resume-document.full-preview-resume {
+  height: auto;
+  overflow: visible;
 }
 
 .full-preview-overlay,

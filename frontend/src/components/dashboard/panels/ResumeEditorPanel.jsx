@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Eye, FileDown, Plus, Trash2, X } from 'lucide-react'
 import ResumeDocument from '../../resume/ResumeDocument.jsx'
-import { adaptResumeToTemplate, createEmptyResumeData, getEntryLimit, getTemplate, resumeTemplates } from '../../resume/resumeTemplates.js'
+import { adaptResumeToTemplate, createEmptyResumeData, getTemplate, resumeTemplates } from '../../resume/resumeTemplates.js'
 import { API_BASE_URL } from '../../../config.js'
 import './ResumeEditorPanel.css'
 import './ResumeEditorWorkflow.css'
@@ -17,6 +17,8 @@ const sectionLabels = {
   languages: 'Languages',
   interests: 'Interests',
 }
+const addableSections = Object.keys(sectionLabels)
+const customSectionPrefix = 'custom-'
 const listEntryLabels = {
   skills: 'Skill',
   achievements: 'Achievement',
@@ -52,7 +54,7 @@ function readDraft(storageKey, templateId) {
     const parsed = JSON.parse(saved)
     if (parsed && parsed.personal && Array.isArray(parsed.enabledSections)) {
       const emptyDraft = createEmptyResumeData(templateId)
-      const availableSections = getTemplate(templateId).sections
+      const availableSections = [...addableSections, ...(parsed.customSections || []).map((section) => section.id)]
       const enabledSections = parsed.enabledSections.filter((section) => availableSections.includes(section))
       const sectionOrder = (Array.isArray(parsed.sectionOrder) ? parsed.sectionOrder : [])
         .filter((section) => availableSections.includes(section))
@@ -61,10 +63,10 @@ function readDraft(storageKey, templateId) {
         ...parsed,
         personal: { ...emptyDraft.personal, ...parsed.personal },
         enabledSections,
-        sectionOrder: [...new Set([...sectionOrder, ...availableSections])],
+        sectionOrder: [...new Set([...sectionOrder, ...getTemplate(templateId).sections])],
       }
       Object.keys(emptyDraft).filter((key) => Array.isArray(emptyDraft[key])).forEach((section) => {
-        if (!availableSections.includes(section)) {
+        if (!addableSections.includes(section)) {
           draft[section] = Array.isArray(parsed[section]) ? parsed[section] : emptyDraft[section]
           return
         }
@@ -105,14 +107,10 @@ function EntryActions({ onRemove }) {
   return <button className="resume-entry-remove" type="button" onClick={onRemove} aria-label="Remove entry"><Trash2 size={14} /> Remove</button>
 }
 
-function AddEntryButton({ label, count, limit, onAdd }) {
-  const atLimit = count >= limit
-  return <div className="resume-add-entry-wrap">
-    <button className="resume-add-entry" type="button" onClick={onAdd} disabled={atLimit}>
-      <Plus size={14} /> Add {count ? 'another ' : ''}{label} ({count}/{limit})
-    </button>
-    {atLimit && <p className="resume-limit-hint">This template supports up to {limit} {label} entries. Remove one to add another.</p>}
-  </div>
+function AddEntryButton({ label, count, onAdd }) {
+  return <button className="resume-add-entry" type="button" onClick={onAdd}>
+    <Plus size={14} /> Add {count ? 'another ' : ''}{label}
+  </button>
 }
 
 export default function ResumeEditorPanel({ template, userId, accessToken, resumeId, initialResumeData, onSwitchTemplate, onRegisterDownload, onAuthExpired, onSaved }) {
@@ -129,34 +127,17 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
   const [zoom, setZoom] = useState(0.58)
   const [fullPreview, setFullPreview] = useState(false)
   const [autoSaveEnabled, setAutoSaveEnabled] = useState(getAutoSavePreference)
+  const [sectionType, setSectionType] = useState('')
+  const [customSectionTitle, setCustomSectionTitle] = useState('')
   const documentRef = useRef(null)
   const fileInputRef = useRef(null)
   const downloadInProgressRef = useRef(false)
   const saveInProgressRef = useRef(false)
   const sections = resume.enabledSections || selectedTemplate.sections
   const orderedSections = (resume.sectionOrder || sections).filter((section) => sections.includes(section))
-  const characterLimits = selectedTemplate.contentLimits.characters
-  const previewResume = useMemo(() => {
-    const projected = { ...resume, personal: { ...resume.personal } }
-    if (characterLimits.summary > 0 && typeof projected.summary === 'string')
-      projected.summary = projected.summary.slice(0, characterLimits.summary)
-    projected.personal.name = projected.personal.name.slice(0, 60)
-    projected.personal.title = projected.personal.title.slice(0, 70)
-    for (const section of selectedTemplate.sections) {
-      if (!Array.isArray(projected[section])) continue
-      const descriptionLimit = section === 'education'
-        ? characterLimits.educationDescription
-        : section === 'projects' ? characterLimits.projectDescription : characterLimits.description
-      projected[section] = projected[section]
-        .slice(0, getEntryLimit(selectedTemplate.id, section))
-        .map((entry) => {
-          if (typeof entry === 'string') return characterLimits.listItem > 0 ? entry.slice(0, characterLimits.listItem) : entry
-          if (!entry || typeof entry !== 'object' || !entry.description || descriptionLimit <= 0) return entry
-          return { ...entry, description: entry.description.slice(0, descriptionLimit) }
-        })
-    }
-    return projected
-  }, [resume, selectedTemplate, characterLimits])
+  const [documentHeight, setDocumentHeight] = useState(pageDimensions.height)
+  const previewPageCount = Math.ceil(documentHeight / pageDimensions.height)
+  const previewResume = resume
 
   useEffect(() => {
     const handleSettingsUpdate = (event) => {
@@ -191,11 +172,12 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
   useEffect(() => {
     const element = documentRef.current
     if (!element) return undefined
-    const frame = window.requestAnimationFrame(() => {
-      setPageOverflow(element.scrollHeight > element.clientHeight + 2 || element.scrollWidth > element.clientWidth + 2)
-    })
-    return () => window.cancelAnimationFrame(frame)
-  }, [previewResume, selectedTemplate.id, pageSize])
+    const updateHeight = () => setDocumentHeight(Math.max(pageDimensions.height, element.scrollHeight))
+    updateHeight()
+    const observer = new ResizeObserver(updateHeight)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [previewResume, selectedTemplate.id, pageDimensions.height])
 
   const updatePersonal = (key, value) => {
     setResume((current) => ({ ...current, personal: { ...current.personal, [key]: value } }))
@@ -216,9 +198,7 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
   }
 
   const addEntry = (section) => {
-    const limit = getEntryLimit(selectedTemplate.id, section)
     setResume((current) => {
-      if ((current[section]?.length || 0) >= limit) return current
       return { ...current, [section]: [...current[section], blankEntries[section]()] }
     })
   }
@@ -233,21 +213,90 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
   }
 
   const disableSection = (section) => {
-    setResume((current) => ({ ...current, enabledSections: current.enabledSections.filter((item) => item !== section) }))
+    setResume((current) => ({
+      ...current,
+      enabledSections: current.enabledSections.filter((item) => item !== section),
+      customSections: section.startsWith(customSectionPrefix)
+        ? (current.customSections || []).filter((item) => item.id !== section)
+        : current.customSections,
+    }))
   }
 
   const moveSection = (section, direction) => {
     setResume((current) => {
-        const currentIndex = current.sectionOrder.indexOf(section)
-        const visibleOrder = current.sectionOrder.filter((item) => current.enabledSections.includes(item))
-        const visibleIndex = visibleOrder.indexOf(section)
-        const targetSection = visibleOrder[visibleIndex + direction]
-        if (!targetSection) return current
-        const targetIndex = current.sectionOrder.indexOf(targetSection)
-        const sectionOrder = [...current.sectionOrder]
+      const visibleOrder = current.sectionOrder.filter((item) => current.enabledSections.includes(item))
+      const visibleIndex = visibleOrder.indexOf(section)
+      const targetSection = visibleOrder[visibleIndex + direction]
+      if (!targetSection) return current
+      const currentIndex = current.sectionOrder.indexOf(section)
+      const targetIndex = current.sectionOrder.indexOf(targetSection)
+      const sectionOrder = [...current.sectionOrder]
       ;[sectionOrder[currentIndex], sectionOrder[targetIndex]] = [sectionOrder[targetIndex], sectionOrder[currentIndex]]
       return { ...current, sectionOrder }
     })
+  }
+
+  const addSelectedSection = () => {
+    if (sectionType === 'custom') {
+      const title = customSectionTitle.trim()
+      if (!title) return
+      const id = `${customSectionPrefix}${crypto.randomUUID()}`
+      const customSection = {
+        id,
+        title,
+        entries: [{ id: crypto.randomUUID(), content: '' }],
+      }
+      setResume((current) => ({
+        ...current,
+        customSections: [...(current.customSections || []), customSection],
+        enabledSections: [...current.enabledSections, id],
+        sectionOrder: [...current.sectionOrder, id],
+      }))
+      setCustomSectionTitle('')
+      setSectionType('')
+      return
+    }
+    if (!sectionType) return
+    setResume((current) => ({
+      ...current,
+      enabledSections: current.enabledSections.includes(sectionType)
+        ? current.enabledSections
+        : [...current.enabledSections, sectionType],
+      sectionOrder: current.sectionOrder.includes(sectionType)
+        ? current.sectionOrder
+        : [...current.sectionOrder, sectionType],
+    }))
+    setSectionType('')
+  }
+
+  const updateCustomEntry = (sectionId, entryId, content) => {
+    setResume((current) => ({
+      ...current,
+      customSections: current.customSections.map((section) => section.id !== sectionId ? section : {
+        ...section,
+        entries: section.entries.map((entry) => entry.id === entryId ? { ...entry, content } : entry),
+      }),
+    }))
+  }
+
+  const addCustomEntry = (sectionId) => {
+    setResume((current) => ({
+      ...current,
+      customSections: current.customSections.map((section) => section.id !== sectionId ? section : {
+        ...section,
+        entries: [...section.entries, { id: crypto.randomUUID(), content: '' }],
+      }),
+    }))
+  }
+
+  const removeCustomEntry = (sectionId, entryId) => {
+    setResume((current) => ({
+      ...current,
+      customSections: current.customSections.map((section) => section.id !== sectionId ? section : {
+        ...section,
+        entries: section.entries.filter((entry) => entry.id !== entryId),
+      }),
+    }))
   }
 
   const handlePhotoChange = (event) => {
@@ -282,12 +331,11 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
       const exportDocument = documentRef.current.cloneNode(true)
       Object.assign(exportDocument.style, {
         width: pageSize === 'Letter' ? '8.5in' : '210mm',
-        height: pageSize === 'Letter' ? '11in' : '296.5mm',
+        height: 'auto',
+        minHeight: pageSize === 'Letter' ? '11in' : '297mm',
         margin: '0',
-        overflow: 'hidden',
+        overflow: 'visible',
         boxShadow: 'none',
-        breakAfter: 'avoid',
-        pageBreakAfter: 'avoid',
       })
       exportDocument.querySelectorAll('.resume-guidance-photo').forEach((element) => element.remove())
       exportDocument.querySelectorAll('.resume-guidance').forEach((element) => element.remove())
@@ -309,7 +357,7 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' },
         jsPDF: { unit: 'pt', format: pageSize === 'Letter' ? 'letter' : 'a4', orientation: 'portrait' },
-        pagebreak: { mode: [] },
+        pagebreak: { mode: ['css'], avoid: ['.resume-entry'] },
       }).from(exportDocument).save()
       setNotice('Your PDF has been downloaded.')
     } catch (error) {
@@ -381,66 +429,73 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
       {resume[section].length === 0 && <p className="resume-empty-hint">No {sectionLabels[section].toLowerCase()} added yet.</p>}
       {resume[section].map((item, index) => (
         <div className="resume-list-field" key={`${section}-${index}`}>
-          <label className="resume-field">{listEntryLabels[section]} {index + 1}<input aria-label={`${listEntryLabels[section]} ${index + 1}`} maxLength={characterLimits.listItem} value={item} onChange={(event) => updateListItem(section, index, event.target.value)} /></label>
+          <label className="resume-field">{listEntryLabels[section]} {index + 1}<input aria-label={`${listEntryLabels[section]} ${index + 1}`} value={item} onChange={(event) => updateListItem(section, index, event.target.value)} /></label>
           <EntryActions onRemove={() => removeEntry(section, index)} />
         </div>
       ))}
-      <AddEntryButton label={listEntryLabels[section].toLowerCase()} count={resume[section].length} limit={getEntryLimit(selectedTemplate.id, section)} onAdd={() => addEntry(section)} />
+      <AddEntryButton label={listEntryLabels[section].toLowerCase()} count={resume[section].length} onAdd={() => addEntry(section)} />
     </div>
   )
 
   const renderRepeatableSection = (section) => (
     <section className="editor-section" id={`editor-${section}`} key={section}>
       <div className="editor-section-heading">
-        <h2>{sectionLabels[section]}{Array.isArray(resume[section]) ? ` (${resume[section].length}/${getEntryLimit(selectedTemplate.id, section)})` : ''}</h2>
+        <h2>{sectionLabels[section] || resume.customSections?.find((item) => item.id === section)?.title}</h2>
         <div className="editor-section-actions">
-          <button type="button" onClick={() => moveSection(section, -1)} aria-label={`Move ${sectionLabels[section]} up`}><ArrowUp size={14} /></button>
-          <button type="button" onClick={() => moveSection(section, 1)} aria-label={`Move ${sectionLabels[section]} down`}><ArrowDown size={14} /></button>
-          <button className="remove-section" type="button" onClick={() => disableSection(section)} aria-label={`Hide ${sectionLabels[section]} section`}><X size={14} /> Hide section</button>
+          <button type="button" onClick={() => moveSection(section, -1)} aria-label={`Move ${sectionLabels[section] || 'custom section'} up`}><ArrowUp size={14} /></button>
+          <button type="button" onClick={() => moveSection(section, 1)} aria-label={`Move ${sectionLabels[section] || 'custom section'} down`}><ArrowDown size={14} /></button>
+          <button className="remove-section" type="button" onClick={() => disableSection(section)} aria-label={`Hide ${sectionLabels[section] || 'custom section'}`}><X size={14} /> Hide section</button>
         </div>
       </div>
-      {section === 'summary' && <TextAreaField label="Your professional summary" value={resume.summary} onChange={(value) => setResume((current) => ({ ...current, summary: value }))} rows={4} maxLength={characterLimits.summary} />}
+      {section === 'summary' && <TextAreaField label="Your professional summary" value={resume.summary} onChange={(value) => setResume((current) => ({ ...current, summary: value }))} rows={4} />}
       {section === 'experience' && <div className="resume-repeat-list">{resume.experience.length === 0 && <p className="resume-empty-hint">No work experience yet. Add a role, internship, or other relevant experience.</p>}{resume.experience.map((entry, index) => <div className="resume-repeat-entry" key={entry.id}>
         <h3 className="resume-entry-form-title">Experience {index + 1}</h3>
         <EntryActions onRemove={() => removeEntry(section, entry.id)} />
         <div className="editor-field-grid">
-          <Field label="Job title" value={entry.title} maxLength={60} onChange={(value) => updateField(section, entry.id, 'title', value)} />
-          <Field label="Company" value={entry.company} maxLength={70} onChange={(value) => updateField(section, entry.id, 'company', value)} />
-          <Field label="Location" value={entry.location} maxLength={55} onChange={(value) => updateField(section, entry.id, 'location', value)} />
+          <Field label="Job title" value={entry.title} onChange={(value) => updateField(section, entry.id, 'title', value)} />
+          <Field label="Company" value={entry.company} onChange={(value) => updateField(section, entry.id, 'company', value)} />
+          <Field label="Location" value={entry.location} onChange={(value) => updateField(section, entry.id, 'location', value)} />
           <Field label="Start date" value={entry.startDate} onChange={(value) => updateField(section, entry.id, 'startDate', value)} />
           <Field label="End date" value={entry.endDate} onChange={(value) => updateField(section, entry.id, 'endDate', value)} />
-          <TextAreaField label="Responsibilities and achievements" value={entry.description} maxLength={characterLimits.description} onChange={(value) => updateField(section, entry.id, 'description', value)} />
+          <TextAreaField label="Responsibilities and achievements" value={entry.description} onChange={(value) => updateField(section, entry.id, 'description', value)} />
         </div>
-      </div>)}<AddEntryButton label="experience" count={resume.experience.length} limit={getEntryLimit(selectedTemplate.id, section)} onAdd={() => addEntry(section)} /></div>}
+      </div>)}<AddEntryButton label="experience" count={resume.experience.length} onAdd={() => addEntry(section)} /></div>}
       {section === 'education' && <div className="resume-repeat-list">{resume.education.length === 0 && <p className="resume-empty-hint">No education added yet. Add a school, course, or qualification.</p>}{resume.education.map((entry, index) => <div className="resume-repeat-entry" key={entry.id}>
         <h3 className="resume-entry-form-title">Education {index + 1}</h3>
         <EntryActions onRemove={() => removeEntry(section, entry.id)} />
         <div className="editor-field-grid">
-          <Field label="Degree" value={entry.degree} maxLength={70} onChange={(value) => updateField(section, entry.id, 'degree', value)} />
-          <Field label="Institution" value={entry.institution} maxLength={70} onChange={(value) => updateField(section, entry.id, 'institution', value)} />
-          <Field label="Location" value={entry.location} maxLength={55} onChange={(value) => updateField(section, entry.id, 'location', value)} />
+          <Field label="Degree" value={entry.degree} onChange={(value) => updateField(section, entry.id, 'degree', value)} />
+          <Field label="Institution" value={entry.institution} onChange={(value) => updateField(section, entry.id, 'institution', value)} />
+          <Field label="Location" value={entry.location} onChange={(value) => updateField(section, entry.id, 'location', value)} />
           <Field label="Start year" value={entry.startDate} onChange={(value) => updateField(section, entry.id, 'startDate', value)} />
           <Field label="End year" value={entry.endDate} onChange={(value) => updateField(section, entry.id, 'endDate', value)} />
-          <TextAreaField label="Additional information" value={entry.description} maxLength={characterLimits.educationDescription} onChange={(value) => updateField(section, entry.id, 'description', value)} />
+          <TextAreaField label="Additional information" value={entry.description} onChange={(value) => updateField(section, entry.id, 'description', value)} />
         </div>
-      </div>)}<AddEntryButton label="education" count={resume.education.length} limit={getEntryLimit(selectedTemplate.id, section)} onAdd={() => addEntry(section)} /></div>}
+      </div>)}<AddEntryButton label="education" count={resume.education.length} onAdd={() => addEntry(section)} /></div>}
       {section === 'projects' && <div className="resume-repeat-list">{resume.projects.length === 0 && <p className="resume-empty-hint">No projects added yet. Add a project to show what you’ve built.</p>}{resume.projects.map((entry, index) => <div className="resume-repeat-entry" key={entry.id}>
         <h3 className="resume-entry-form-title">Project {index + 1}</h3>
         <EntryActions onRemove={() => removeEntry(section, entry.id)} />
         <div className="editor-field-grid">
-          <Field label="Project name" value={entry.name} maxLength={70} onChange={(value) => updateField(section, entry.id, 'name', value)} />
-          <Field label="Technologies" value={entry.technologies} maxLength={100} onChange={(value) => updateField(section, entry.id, 'technologies', value)} />
-          <Field label="Project URL" value={entry.url} maxLength={180} onChange={(value) => updateField(section, entry.id, 'url', value)} />
-          <TextAreaField label="Description" value={entry.description} maxLength={characterLimits.projectDescription} onChange={(value) => updateField(section, entry.id, 'description', value)} />
+          <Field label="Project name" value={entry.name} onChange={(value) => updateField(section, entry.id, 'name', value)} />
+          <Field label="Technologies" value={entry.technologies} onChange={(value) => updateField(section, entry.id, 'technologies', value)} />
+          <Field label="Project URL" value={entry.url} onChange={(value) => updateField(section, entry.id, 'url', value)} />
+          <TextAreaField label="Description" value={entry.description} onChange={(value) => updateField(section, entry.id, 'description', value)} />
         </div>
-      </div>)}<AddEntryButton label="project" count={resume.projects.length} limit={getEntryLimit(selectedTemplate.id, section)} onAdd={() => addEntry(section)} /></div>}
+      </div>)}<AddEntryButton label="project" count={resume.projects.length} onAdd={() => addEntry(section)} /></div>}
       {section === 'languages' && <div className="resume-repeat-list">{resume.languages.length === 0 && <p className="resume-empty-hint">No languages added yet.</p>}{resume.languages.map((entry, index) => <div className="resume-list-field" key={entry.id}>
         <span className="resume-entry-form-title">Language {index + 1}</span>
         <Field label="Language" value={entry.name} onChange={(value) => updateField(section, entry.id, 'name', value)} />
         <Field label="Proficiency" value={entry.level} onChange={(value) => updateField(section, entry.id, 'level', value)} />
         <EntryActions onRemove={() => removeEntry(section, entry.id)} />
-      </div>)}<AddEntryButton label="language" count={resume.languages.length} limit={getEntryLimit(selectedTemplate.id, section)} onAdd={() => addEntry(section)} /></div>}
+      </div>)}<AddEntryButton label="language" count={resume.languages.length} onAdd={() => addEntry(section)} /></div>}
       {['skills', 'achievements', 'certifications', 'interests'].includes(section) && renderStringList(section)}
+      {section.startsWith(customSectionPrefix) && <div className="resume-repeat-list">
+        {(resume.customSections?.find((item) => item.id === section)?.entries || []).map((entry, index) => <div className="resume-repeat-entry" key={entry.id}>
+          <div className="editor-section-heading"><span className="resume-entry-form-title">Item {index + 1}</span><EntryActions onRemove={() => removeCustomEntry(section, entry.id)} /></div>
+          <TextAreaField label="Content" value={entry.content} onChange={(value) => updateCustomEntry(section, entry.id, value)} rows={3} />
+        </div>)}
+        <AddEntryButton label="item" count={resume.customSections?.find((item) => item.id === section)?.entries.length || 0} onAdd={() => addCustomEntry(section)} />
+      </div>}
     </section>
   )
 
@@ -458,13 +513,13 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
           <button type="button" className="editor-preview-action" onClick={() => setFullPreview(true)}><Eye size={15} /> Full Preview</button>
         </div>
       </div>
-      <div className="editor-tabs" aria-label="Resume sections">{orderedSections.map((section) => <a key={section} href={`#editor-${section}`}>{sectionLabels[section]}</a>)}</div>
+      <div className="editor-tabs" aria-label="Resume sections">{orderedSections.map((section) => <a key={section} href={`#editor-${section}`}>{sectionLabels[section] || resume.customSections?.find((item) => item.id === section)?.title}</a>)}</div>
       <div className="editor-sections">
         <section className="editor-section" id="editor-personal">
           <div className="editor-section-heading"><div><h2>Personal information</h2><p className="editor-section-help">Add your contact details. Only fields you fill in appear on the resume.</p></div></div>
           <div className="editor-field-grid">
-            <Field label="Full name" value={resume.personal.name} maxLength={60} onChange={(value) => updatePersonal('name', value)} />
-            <Field label="Professional title" value={resume.personal.title} maxLength={70} onChange={(value) => updatePersonal('title', value)} />
+            <Field label="Full name" value={resume.personal.name} onChange={(value) => updatePersonal('name', value)} />
+            <Field label="Professional title" value={resume.personal.title} onChange={(value) => updatePersonal('title', value)} />
             <Field label="Email" type="email" value={resume.personal.email} onChange={(value) => updatePersonal('email', value)} />
             <Field label="Phone" type="tel" value={resume.personal.phone} onChange={(value) => updatePersonal('phone', value)} />
             <Field label="Location" value={resume.personal.location} onChange={(value) => updatePersonal('location', value)} />
@@ -476,19 +531,32 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
             <div><strong>Profile photo</strong><p>Optional · JPG or PNG up to 1.5 MB</p><div className="resume-photo-actions"><button className="resume-add-entry" type="button" onClick={() => fileInputRef.current?.click()}><Plus size={14} /> {resume.personal.photo ? 'Replace photo' : 'Add photo'}</button>{resume.personal.photo && <button className="resume-photo-remove" type="button" onClick={() => updatePersonal('photo', '')}><Trash2 size={14} /> Remove photo</button>}</div><input ref={fileInputRef} className="resume-photo-input" type="file" accept="image/*" onChange={handlePhotoChange} /></div>
           </div>}
         </section>
+        <section className="editor-section add-resume-section">
+          <label htmlFor="resume-section-type">Add a content section</label>
+          <select id="resume-section-type" value={sectionType} onChange={(event) => setSectionType(event.target.value)}>
+            <option value="">Choose a section type</option>
+            {addableSections.filter((section) => !sections.includes(section)).map((section) => <option value={section} key={section}>{sectionLabels[section]}</option>)}
+            <option value="custom">Custom section</option>
+          </select>
+          {sectionType === 'custom' && <Field label="Section name" value={customSectionTitle} onChange={setCustomSectionTitle} placeholder="e.g. Volunteer work" />}
+          <button type="button" className="resume-add-entry" disabled={!sectionType || (sectionType === 'custom' && !customSectionTitle.trim())} onClick={addSelectedSection}>
+            <Plus size={14} /> Add section
+          </button>
+          <p className="editor-section-help">Choose a section type first, then add as many entries as you need. Custom sections let you add your own title and content.</p>
+        </section>
         {orderedSections.map((section) => renderRepeatableSection(section))}
       </div>
       {notice && <p className="editor-notice" role="status">{notice}</p>}
     </div>
     <div className="live-preview-pane">
       <div className="live-preview-toolbar">
-        <strong>Live Preview · {pageSize}</strong>
+        <strong>Live Preview · {pageSize} · {previewPageCount} {previewPageCount === 1 ? 'page' : 'pages'}</strong>
         <div className="live-preview-zoom"><button type="button" onClick={() => setZoom(Math.max(0.35, zoom - 0.1))} aria-label="Zoom out">-</button><span>{Math.round(zoom * 100)}%</span><button type="button" onClick={() => setZoom(Math.min(0.8, zoom + 0.1))} aria-label="Zoom in">+</button></div>
       </div>
       <div className="resume-paper-wrap">
-        <div className="resume-paper-container" style={{ width: `${pageDimensions.width * zoom}px`, height: `${pageDimensions.height * zoom}px` }}>
-          <div className="resume-paper-scale" style={{ width: `${pageDimensions.width}px`, height: `${pageDimensions.height}px`, transform: `scale(${zoom})` }}>
-            <ResumeDocument documentRef={documentRef} className="resume-editor-document" template={selectedTemplate} resume={previewResume} pageSize={pageSize} showGuidance />
+        <div className="resume-paper-container" style={{ width: `${pageDimensions.width * zoom}px`, height: `${documentHeight * zoom}px` }}>
+          <div className="resume-paper-scale" style={{ width: `${pageDimensions.width}px`, height: `${documentHeight}px`, transform: `scale(${zoom})` }}>
+            <ResumeDocument documentRef={documentRef} className={`resume-editor-document ${previewPageCount > 1 ? 'resume-multipage' : ''}`} style={{ minHeight: `${pageDimensions.height}px` }} template={selectedTemplate} resume={previewResume} pageSize={pageSize} showGuidance multiPage={previewPageCount > 1} />
           </div>
         </div>
       </div>
@@ -497,8 +565,8 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
       if (event.target === event.currentTarget) setFullPreview(false)
     }}>
       <section className="full-preview-dialog" role="dialog" aria-modal="true" aria-label="Full resume preview">
-        <header><div><h2>Resume Preview</h2><p>{selectedTemplate.name} · {pageSize} page</p></div><button type="button" onClick={() => setFullPreview(false)} aria-label="Close preview"><X size={19} /></button></header>
-        <div className="full-preview-document"><ResumeDocument template={selectedTemplate} resume={previewResume} pageSize={pageSize} showGuidance /></div>
+        <header><div><h2>Resume Preview</h2><p>{selectedTemplate.name} · {pageSize} · {previewPageCount} {previewPageCount === 1 ? 'page' : 'pages'}</p></div><button type="button" onClick={() => setFullPreview(false)} aria-label="Close preview"><X size={19} /></button></header>
+        <div className="full-preview-document"><ResumeDocument className={`full-preview-resume ${previewPageCount > 1 ? 'resume-multipage' : ''}`} style={{ minHeight: `${pageDimensions.height}px` }} template={selectedTemplate} resume={previewResume} pageSize={pageSize} showGuidance multiPage={previewPageCount > 1} /></div>
         <footer><button type="button" className="editor-preview-action" onClick={() => setFullPreview(false)}>Back to editor</button><button type="button" className="editor-download-action" onClick={downloadPdf}><FileDown size={15} /> Download PDF</button></footer>
       </section>
     </div>}
