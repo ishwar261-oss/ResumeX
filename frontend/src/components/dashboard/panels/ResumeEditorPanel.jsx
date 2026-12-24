@@ -351,14 +351,38 @@ export default function ResumeEditorPanel({ template, userId, accessToken, resum
       exportDocument.querySelectorAll('.resume-document-section').forEach((section) => {
         if (![...section.children].some((child) => child.tagName !== 'H2' && child.textContent.trim())) section.remove()
       })
-      await html2pdf().set({
-        margin: 0,
-        filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' },
-        jsPDF: { unit: 'pt', format: pageSize === 'Letter' ? 'letter' : 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['css'], avoid: ['.resume-entry'] },
-      }).from(exportDocument).save()
+      // The preview can be marked multi-page because of guidance placeholders.
+      // Measure the cleaned export before choosing its layout to avoid an empty page.
+      exportDocument.classList.remove('resume-multipage')
+      const measurementHost = document.createElement('div')
+      Object.assign(measurementHost.style, {
+        position: 'fixed',
+        left: '-10000px',
+        top: '0',
+        visibility: 'hidden',
+        pointerEvents: 'none',
+      })
+      measurementHost.appendChild(exportDocument)
+      document.body.appendChild(measurementHost)
+
+      const pageRatio = pageSize === 'Letter' ? 11 / 8.5 : 297 / 210
+      const pageHeight = exportDocument.getBoundingClientRect().width * pageRatio
+      if (exportDocument.getBoundingClientRect().height > pageHeight + 2) {
+        exportDocument.classList.add('resume-multipage')
+      }
+
+      try {
+        await html2pdf().set({
+          margin: 0,
+          filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'pt', format: pageSize === 'Letter' ? 'letter' : 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['css'], avoid: ['.resume-entry'] },
+        }).from(exportDocument).save()
+      } finally {
+        measurementHost.remove()
+      }
       setNotice('Your PDF has been downloaded.')
     } catch (error) {
       console.error('Unable to create the resume PDF.', error)

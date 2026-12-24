@@ -26,7 +26,14 @@ export default function Dashboard({ onLogout, onAuthExpired, userId, accessToken
     localStorage.setItem('resumex-theme', theme)
   }, [theme])
   const navigate = (panel) => { setActivePanel(panel) }
-  const chooseTemplate = (template) => { setTemplateCarryData(null); setSelectedTemplate(template); setSelectedResumeId(null); setActivePanel('editor') }
+  const chooseTemplate = (template) => {
+    // Starting a new resume should not reuse the last browser draft for this template.
+    localStorage.removeItem(`resumex-resume-draft-v2:${userId || 'guest'}:${template.id}`)
+    setTemplateCarryData(null)
+    setSelectedTemplate(template)
+    setSelectedResumeId(null)
+    setActivePanel('editor')
+  }
   const editResume = (resume) => { setTemplateCarryData(null); setSelectedTemplate({ id: resume.templateId }); setSelectedResumeId(resume.id); setActivePanel('editor') }
   const switchEditorTemplate = (nextTemplate, resumeData, savedId) => {
     setTemplateCarryData(resumeData)
@@ -39,7 +46,7 @@ export default function Dashboard({ onLogout, onAuthExpired, userId, accessToken
     resumes: <YourResumes key={resumeRevision} accessToken={accessToken} onEditResume={editResume} onCreateResume={() => setActivePanel('templates')} />,
     templates: <TemplatesPanel key={templateSearch} initialSearch={templateSearch} onSelect={chooseTemplate} onBack={() => setActivePanel('dashboard')} />,
     profile: <ProfilePanel />,
-    editor: <ResumeEditorPanel key={`${userId}-${selectedTemplate?.id}`} template={selectedTemplate} userId={userId} accessToken={accessToken} resumeId={selectedResumeId} initialResumeData={templateCarryData} onSwitchTemplate={switchEditorTemplate} onRegisterDownload={registerEditorDownload} onAuthExpired={onAuthExpired} onSaved={resumeSaved} />,
+    editor: <ResumeEditorPanel key={`${userId}-${selectedTemplate?.id}-${selectedResumeId || 'new'}`} template={selectedTemplate} userId={userId} accessToken={accessToken} resumeId={selectedResumeId} initialResumeData={templateCarryData} onSwitchTemplate={switchEditorTemplate} onRegisterDownload={registerEditorDownload} onAuthExpired={onAuthExpired} onSaved={resumeSaved} />,
     logout: <LogoutPanel onCancel={() => setActivePanel('dashboard')} onConfirm={onLogout} />,
   }[activePanel]
 

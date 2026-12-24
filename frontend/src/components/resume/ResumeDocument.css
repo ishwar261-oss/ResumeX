@@ -67,6 +67,7 @@
 .resume-entry {
   min-width: 0;
   break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 .resume-entry-heading {
